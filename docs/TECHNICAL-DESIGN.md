@@ -696,10 +696,16 @@ After v1, in rough order: more brushes (7), photo → line art (12).
   colour layers over paper). A saved palette needs storage, so it fits
   with persistence (milestone 4); recent colours are already kept on
   the device.
-- **Suggested colours that go with the one picked.** Not in the plan
-  yet: complementary, analogous and triadic colours (hue rotations of
-  the current colour, in `engine/colour.ts`), shown in the colour
-  sheet.
+- **Suggested palettes built from the colour picked.** Not in the plan
+  yet. The owner clarified (2026-11-22): not a row of hue rotations,
+  but whole new palettes that go with the colour, the way palette
+  generators such as colorkit.co do. A generator in `engine/` takes the
+  current colour, picks a harmony (complementary, split-complementary,
+  analogous, triadic, square), then varies lightness and chroma so the
+  set has lights, darks and a muted note, working in OKLCH so colours
+  of equal lightness look equally light. The colour sheet shows about
+  five colours with a shuffle for another palette; tapping one paints
+  with it.
 
 
 with the pen**, a light vibration to make the stroke feel like pencil
