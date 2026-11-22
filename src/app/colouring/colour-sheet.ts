@@ -1,10 +1,11 @@
-import { Component, ElementRef, computed, input, linkedSignal, output, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { PALETTES, Paint, paintFor } from '../core/field-guide';
-import { Hsv, hexToHsv, hsvToHex } from '../engine/colour';
+import { HARMONIES, Hsv, SuggestedPalette, hashHex, hexToHsv, hsvToHex, seededRandom, suggestPalette } from '../engine/colour';
 
 // The colour sheet (docs/CONTEXT.md 9, "colour dock"): opened by the ＋ on
 // the paint tin. A mixer (a shade square and a hue strip), the recent
-// colours, and four more palettes. Every pick takes effect straight away,
+// colours, a palette suggested from the current colour, and four more
+// palettes. Every pick takes effect straight away,
 // so the current swatch on the tin shows it; the sheet stays open until
 // it's closed or the page is touched.
 
@@ -33,9 +34,9 @@ import { Hsv, hexToHsv, hsvToHex } from '../engine/colour';
           [attr.aria-valuetext]="mixed().name"
           [style.background-color]="pureHue()"
           (pointerdown)="shadeDown($event)"
-          (pointermove)="dragging && shadeAt($event)"
-          (pointerup)="dragging = false"
-          (pointercancel)="dragging = false"
+          (pointermove)="dragging() && shadeAt($event)"
+          (pointerup)="dragging.set(false)"
+          (pointercancel)="dragging.set(false)"
           (keydown)="shadeKey($event)"
         >
           <i class="knob" [style.left.%]="hsv().s * 100" [style.top.%]="(1 - hsv().v) * 100" [style.background]="mixed().hex"></i>
@@ -48,6 +49,10 @@ import { Hsv, hexToHsv, hsvToHex } from '../engine/colour';
           aria-label="Hue"
           [value]="Math.round(hsv().h)"
           (input)="setHue($event)"
+          (pointerdown)="dragging.set(true)"
+          (pointerup)="dragging.set(false)"
+          (pointercancel)="dragging.set(false)"
+          (change)="dragging.set(false)"
         />
         <div class="mixed">
           <span class="chip" [style.background]="mixed().hex"></span>
@@ -56,6 +61,26 @@ import { Hsv, hexToHsv, hsvToHex } from '../engine/colour';
         </div>
       </section>
       <section class="palettes">
+        <div class="row suggested" role="group" aria-label="Goes with">
+          <span class="label">Goes with {{ nameOf(suggestion().base) }} · {{ harmonyName() }}</span>
+          <div class="swatches">
+            @for (hex of suggestion().colours; track $index) {
+              <button
+                type="button"
+                class="swatch"
+                [class.on]="same(hex)"
+                [attr.aria-label]="'Suggested: ' + nameOf(hex)"
+                [style.background]="hex"
+                (click)="pick(hex)"
+              ></button>
+            }
+            <button type="button" class="shuffle" aria-label="Suggest another palette" (click)="shuffle()">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 7h3.5c4.5 0 6.5 10 11 10H21M3 17h3.5c1.6 0 2.8-1.3 3.8-3M14 10c1-1.7 2.1-3 3.7-3H21M18 4l3 3-3 3M18 14l3 3-3 3" />
+              </svg>
+            </button>
+          </div>
+        </div>
         @if (recents().length) {
           <div class="row">
             <span class="label">Recent</span>
@@ -272,6 +297,24 @@ import { Hsv, hexToHsv, hsvToHex } from '../engine/colour';
         inset 0 0 0 1px rgb(0 0 0 / 10%);
     }
 
+    .shuffle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      grid-column: span 2;
+      height: 32px;
+      padding: 0;
+      border: 1.5px dashed var(--ink-soft);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .shuffle:active {
+      rotate: -8deg;
+    }
+
     .swatch.on {
       outline: 3px solid var(--ink);
       outline-offset: 2px;
@@ -319,6 +362,32 @@ export class ColourSheet {
   protected readonly mixed = computed(() => paintFor(hsvToHex(this.hsv())));
   protected readonly pureHue = computed(() => hsvToHex({ h: this.hsv().h, s: 1, v: 1 }));
 
+  // True while the mixer is being dragged: the suggestion waits until
+  // the colour settles rather than flickering through palettes.
+  protected readonly dragging = signal(false);
+  private readonly settled = computed(() => (this.dragging() ? null : this.hex().toUpperCase()));
+
+  // A palette that goes with the current colour. It stays put when one
+  // of its own colours is picked, so they can be tried one after
+  // another; any other colour gets a new one. A colour's first palette
+  // is always the same; the shuffle gives others.
+  protected readonly suggestion = linkedSignal<string | null, SuggestedPalette>({
+    source: this.settled,
+    computation: (hex, previous) => {
+      if (previous && (hex === null || previous.value.colours.includes(hex))) return previous.value;
+      const base = hex ?? this.hex().toUpperCase();
+      return suggestPalette(base, seededRandom(hashHex(base)));
+    },
+  });
+  protected readonly harmonyName = computed(() => HARMONIES.find((h) => h.id === this.suggestion().harmony)!.name);
+
+  protected shuffle(): void {
+    const previous = this.suggestion().colours.join();
+    let next = suggestPalette(this.hex());
+    for (let i = 0; i < 5 && next.colours.join() === previous; i++) next = suggestPalette(this.hex());
+    this.suggestion.set(next);
+  }
+
   protected same(hex: string): boolean {
     return hex.toUpperCase() === this.hex().toUpperCase();
   }
@@ -340,10 +409,8 @@ export class ColourSheet {
     this.mix({ ...this.hsv(), h: Number((e.target as HTMLInputElement).value) });
   }
 
-  protected dragging = false;
-
   protected shadeDown(e: PointerEvent): void {
-    this.dragging = true;
+    this.dragging.set(true);
     try {
       this.shadeRef().nativeElement.setPointerCapture(e.pointerId);
     } catch {

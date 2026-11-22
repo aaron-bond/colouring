@@ -453,6 +453,33 @@ test.describe('the colour sheet', () => {
     await more.click();
     await expect(sheet.getByRole('button', { name: /^Recent:/ })).toHaveCount(1);
   });
+
+  test('suggests a palette that goes with the colour, which stays put while it is tried', async ({ page }) => {
+    await page.getByRole('button', { name: 'More colours' }).click();
+    const sheet = page.getByRole('dialog', { name: 'More colours' });
+    await sheet.getByRole('button', { name: 'powder blue' }).click();
+    const row = sheet.getByRole('group', { name: 'Goes with' });
+    await expect(row.getByText(/^Goes with powder blue/)).toBeVisible();
+    const suggested = row.getByRole('button', { name: /^Suggested:/ });
+    expect(await suggested.count()).toBeGreaterThanOrEqual(4);
+    // The picked colour is one of them, and is shown as the current one.
+    await expect(row.getByRole('button', { name: 'Suggested: powder blue' })).toHaveClass(/\bon\b/);
+
+    const colours = () => suggested.evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor).join());
+    const first = await colours();
+    // Trying a suggested colour paints with it and keeps the palette.
+    const other = row.getByRole('button', { name: /^Suggested:/ }).and(row.locator(':not(.on)')).first();
+    const name = (await other.getAttribute('aria-label'))!.replace('Suggested: ', '');
+    await other.click();
+    await expect(page.getByRole('img', { name: `Current colour: ${name}` })).toBeVisible();
+    expect(await colours()).toBe(first);
+    await expect(row.getByText(/^Goes with powder blue/)).toBeVisible();
+
+    // The shuffle gives another palette, built from the current colour.
+    await row.getByRole('button', { name: 'Suggest another palette' }).click();
+    await expect.poll(colours).not.toBe(first);
+    await expect(row.getByText(new RegExp(`^Goes with ${name}`))).toBeVisible();
+  });
 });
 
 test.describe('the debug readout', () => {

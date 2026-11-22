@@ -76,7 +76,7 @@ src/app/
   app.config.ts           router (hash URLs, input binding), service worker
   library/                Library screen: plates, index tabs, in-progress
   colouring/              Colouring screen: stage, tool roll, paint tin
-    colour-sheet.ts       more colours: the mixer, recents, palettes
+    colour-sheet.ts       more colours: the mixer, recents, suggested and fixed palettes
     debug-readout.ts      diagnostics and pencil tuning, behind the gear
   finished/               Finished screen: stamp, save/share/print
                           (an overlay on Colouring until saving arrives)
@@ -97,7 +97,7 @@ src/app/
     diagnostics.ts        event log and copyable report for device tests
     history.ts            tile copy-on-write undo/redo, over several layers
     fill.ts               tap-to-fill: walls, scanline flood, grow under lines
-    colour.ts             hex/HSV, colour names, recent colours
+    colour.ts             hex/HSV/OKLCH, colour names, recents, palette generator
     save.worker.ts        PNG encoding off the main thread
 ```
 
@@ -664,7 +664,8 @@ first, then the utilities, then more pictures.
    a mixer (shade square and hue strip), the 8 most recent colours used
    that aren't in the tin (kept on the device), and Pastels, Earth,
    Skin tones and Greys. A mixed colour is named in words ("pale
-   blue").
+   blue"). **Suggested palettes** added 2026-11-22 (tester request
+   below).
 6. **Library content:** `check-pictures`, the 5 launch plates. Started
    early on request (2026-11-19): a butterfly, a princess castle, a moon
    and stars, and a blank page ("Tabula rasa", plate 0: no number or
@@ -696,16 +697,21 @@ After v1, in rough order: more brushes (7), photo → line art (12).
   colour layers over paper). A saved palette needs storage, so it fits
   with persistence (milestone 4); recent colours are already kept on
   the device.
-- **Suggested palettes built from the colour picked.** Not in the plan
-  yet. The owner clarified (2026-11-22): not a row of hue rotations,
+- **Suggested palettes built from the colour picked.** *Done
+  2026-11-22.* The owner clarified (2026-11-22): not a row of hue rotations,
   but whole new palettes that go with the colour, the way palette
   generators such as colorkit.co do. A generator in `engine/` takes the
   current colour, picks a harmony (complementary, split-complementary,
   analogous, triadic, square), then varies lightness and chroma so the
   set has lights, darks and a muted note, working in OKLCH so colours
-  of equal lightness look equally light. The colour sheet shows about
-  five colours with a shuffle for another palette; tapping one paints
-  with it.
+  of equal lightness look equally light. The colour sheet's "Goes
+  with" row shows five colours, light to dark, with a shuffle for
+  another palette; tapping one paints with it. As built: the lightness
+  range, which hue gets which lightness and the hues themselves (±15°)
+  are all randomised, so shuffles differ even within one harmony; one
+  colour is muted. A colour's first palette is seeded from its hex, so
+  it's the same each time. The palette stays put while its own colours
+  are tried, and waits for a mixer drag to finish before following.
 
 
 with the pen**, a light vibration to make the stroke feel like pencil
