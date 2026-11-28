@@ -525,3 +525,132 @@ test.describe('the debug readout', () => {
     expect(mb).toBeLessThan(12);
   });
 });
+
+test.describe('ink lines on the blank page', () => {
+  // A stroke through several points (stage coordinates), with a few
+  // moves between each.
+  async function drawPath(page: Page, points: [number, number][]) {
+    await pointer(page, 'pointerdown', 'pen', 1, ...points[0]);
+    for (let i = 1; i < points.length; i++) {
+      const [ax, ay] = points[i - 1];
+      const [bx, by] = points[i];
+      for (let k = 1; k <= 4; k++) await pointer(page, 'pointermove', 'pen', 1, ax + ((bx - ax) * k) / 4, ay + ((by - ay) * k) / 4);
+    }
+    await pointer(page, 'pointerup', 'pen', 1, ...points[points.length - 1]);
+  }
+
+  // A wobbly circle, stopping `gap` screen px short of where it started.
+  function circle(cx: number, cy: number, r: number, gap: number): [number, number][] {
+    const end = Math.PI * 2 - gap / r;
+    return Array.from({ length: 41 }, (_, i) => {
+      const a = (end * i) / 40;
+      const w = 2 * Math.sin(i * 1.9);
+      return [cx + (r + w) * Math.cos(a), cy + (r + w) * Math.sin(a)] as [number, number];
+    });
+  }
+
+  // Whether the fill layer is painted at a point on screen.
+  async function filledAt(page: Page, x: number, y: number): Promise<boolean> {
+    const stage = (await page.locator('.stage').boundingBox())!;
+    const box = (await page.locator('.page').boundingBox())!;
+    return page.locator('canvas.fill').evaluate(
+      (c: HTMLCanvasElement, p) => {
+        const dx = Math.floor(((p.x - p.left) * c.width) / p.w);
+        const dy = Math.floor(((p.y - p.top) * c.height) / p.h);
+        return c.getContext('2d')!.getImageData(dx, dy, 1, 1).data[3] === 255;
+      },
+      { x: x + stage.x, y: y + stage.y, left: box.x, top: box.y, w: box.width, h: box.height },
+    );
+  }
+
+  const inkPaths = (page: Page) => page.locator('svg.ink path:not(.draft)');
+
+  test('the Line tool is only on the blank page', async ({ page }) => {
+    await open(page, 'tulips');
+    await expect(page.getByRole('button', { name: 'Line' })).toHaveCount(0);
+    // Via the guide, as people get there.
+    await page.goto('');
+    await open(page, 'blank');
+    await expect(page.getByRole('button', { name: 'Line' })).toBeVisible();
+  });
+
+  test('a wobbly loop becomes a smooth closed line that holds a fill', async ({ page }) => {
+    await open(page, 'blank');
+    await page.getByRole('button', { name: 'Line' }).click();
+    const [cx, cy] = await pageCentre(page);
+    // Drawn with a 12 px gap: the line closes it.
+    await drawPath(page, circle(cx, cy, 90, 12));
+    await expect(inkPaths(page)).toHaveCount(1);
+    await expect(inkPaths(page)).toHaveAttribute('d', /^M.* C.* Z$/);
+    // Nothing is painted: the line is a vector, not colour.
+    expect(await paintedPixels(page)).toBe(0);
+
+    await page.getByRole('button', { name: 'Fill' }).click();
+    await tap(page, 'pen', cx, cy);
+    await expect.poll(() => filledAt(page, cx, cy)).toBe(true);
+    expect(await filledAt(page, cx + 130, cy)).toBe(false);
+    expect(await filledAt(page, cx + 100, cy + 100)).toBe(false);
+
+    // Undo takes the fill off, then the line; with no line, a fill covers
+    // the whole page.
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(inkPaths(page)).toHaveCount(0);
+    await tap(page, 'pen', cx, cy);
+    await expect.poll(() => filledAt(page, cx + 130, cy)).toBe(true);
+    // Redo isn't possible after a new step; undo the fill and redo the line.
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByRole('button', { name: 'Redo' })).toBeEnabled();
+  });
+
+  test('a loose end that stops short of a line is joined onto it', async ({ page }) => {
+    await open(page, 'blank');
+    await page.getByRole('button', { name: 'Line' }).click();
+    const [cx, cy] = await pageCentre(page);
+    // A floor, then an arch whose feet stop 10 px above it.
+    await drawPath(page, [
+      [cx - 200, cy + 60],
+      [cx + 200, cy + 60],
+    ]);
+    await drawPath(page, [
+      [cx - 80, cy + 50],
+      [cx - 80, cy - 40],
+      [cx, cy - 80],
+      [cx + 80, cy - 40],
+      [cx + 80, cy + 50],
+    ]);
+    await expect(inkPaths(page)).toHaveCount(2);
+
+    await page.getByRole('button', { name: 'Fill' }).click();
+    await tap(page, 'pen', cx, cy);
+    await expect.poll(() => filledAt(page, cx, cy)).toBe(true);
+    // Outside the arch, above the floor: no leak.
+    expect(await filledAt(page, cx - 150, cy + 30)).toBe(false);
+    expect(await filledAt(page, cx, cy + 100)).toBe(false);
+  });
+
+  test('the lines are in the finished picture', async ({ page }) => {
+    await open(page, 'blank');
+    await page.getByRole('button', { name: 'Line' }).click();
+    const [cx, cy] = await pageCentre(page);
+    await drawPath(page, [
+      [cx - 150, cy],
+      [cx + 150, cy],
+    ]);
+    await page.getByRole('button', { name: 'Finished' }).click();
+    const img = page.getByRole('img', { name: /Your coloured Blank page/ });
+    await expect(img).toBeVisible({ timeout: 15_000 });
+    // The middle of the exported page is ink-dark.
+    const dark = await img.evaluate(async (el: HTMLImageElement) => {
+      await el.decode();
+      const c = document.createElement('canvas');
+      c.width = el.naturalWidth;
+      c.height = el.naturalHeight;
+      const ctx = c.getContext('2d')!;
+      ctx.drawImage(el, 0, 0);
+      const [r, g, b] = ctx.getImageData(c.width / 2, c.height / 2, 1, 1).data;
+      return r + g + b < 250;
+    });
+    expect(dark).toBe(true);
+  });
+});

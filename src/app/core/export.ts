@@ -6,8 +6,14 @@ import { Size } from '../engine/viewport';
 
 export const PAPER = '#FFFDF7';
 
-// `layers` are drawn bottom first (the fill layer, then the colour layer).
-export async function flatten(layers: HTMLCanvasElement[], svgUrl: string, size: Size): Promise<Blob> {
+// `layers` are drawn bottom first (the fill layer, then the colour layer);
+// `over` draws anything on top of the line art (the blank page's ink).
+export async function flatten(
+  layers: HTMLCanvasElement[],
+  svgUrl: string,
+  size: Size,
+  over?: (ctx: CanvasRenderingContext2D) => void,
+): Promise<Blob> {
   const lines = await loadImage(svgUrl);
   const canvas = document.createElement('canvas');
   canvas.width = size.width;
@@ -18,6 +24,7 @@ export async function flatten(layers: HTMLCanvasElement[], svgUrl: string, size:
   for (const layer of layers) ctx.drawImage(layer, 0, 0, size.width, size.height);
   // An SVG is rasterised at the size it's drawn, so the lines stay crisp.
   ctx.drawImage(lines, 0, 0, size.width, size.height);
+  over?.(ctx);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   canvas.width = canvas.height = 0;
   if (!blob) throw new Error('PNG encoding failed');

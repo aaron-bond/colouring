@@ -12,6 +12,10 @@
 // canvas: production uses a CanvasRenderingContext2D surface. One history
 // can cover several same-sized layers (the fill layer and the colour
 // layer): each tile copy remembers which layer it came from.
+//
+// A step can also be a change that isn't pixels (an ink line added to
+// the blank page): `record()` takes a pair of functions that undo and
+// redo it, so it sits in the same undo order as the strokes and fills.
 
 export const TILE = 256;
 
@@ -61,10 +65,17 @@ export function tileRect(key: number, size: Size): Rect {
   return { x, y, width: Math.min(TILE, size.width - x), height: Math.min(TILE, size.height - y) };
 }
 
+// A change that isn't pixels, already made when it's recorded.
+export interface Reversible {
+  undo(): void;
+  redo(): void;
+}
+
 interface Entry<T> {
   // Tile key and layer -> copy of that tile (see slot()).
   tiles: Map<number, { layer: number; rect: Rect; pixels: T }>;
   bytes: number;
+  action?: Reversible;
 }
 
 export class TileHistory<T> {
@@ -137,6 +148,15 @@ export class TileHistory<T> {
     this.enforceBudget();
   }
 
+  // Records a change that isn't pixels as one undo step. `bytes` is a
+  // rough size, counted against the budget.
+  record(action: Reversible, bytes = 0): void {
+    this.current = null;
+    this.undoStack.push({ tiles: new Map(), bytes, action });
+    this.redoStack = [];
+    this.enforceBudget();
+  }
+
   // Abandons the operation. The caller is responsible for not having
   // changed any pixels (e.g. a stroke cancelled before it was committed).
   cancel(): void {
@@ -175,6 +195,11 @@ export class TileHistory<T> {
 
   // Writes the entry's tiles back, returning the entry that undoes that.
   private swap(entry: Entry<T>): Entry<T> {
+    if (entry.action) {
+      const { undo, redo } = entry.action;
+      undo();
+      return { tiles: new Map(), bytes: entry.bytes, action: { undo: redo, redo: undo } };
+    }
     const opposite: Entry<T> = { tiles: new Map(), bytes: 0 };
     for (const [slot, { layer, rect, pixels }] of entry.tiles) {
       const surface = this.surfaces[layer];

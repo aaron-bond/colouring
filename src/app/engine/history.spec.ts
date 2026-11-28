@@ -121,6 +121,61 @@ describe('TileHistory', () => {
   });
 });
 
+describe('TileHistory with steps that are not pixels', () => {
+  it('undoes and redoes them in order with the pixel steps', () => {
+    const surface = new FakeSurface(TILE, TILE);
+    const history = new TileHistory(surface, 1e9);
+    const lines: string[] = [];
+    const addLine = (name: string) => {
+      lines.push(name);
+      history.record({ undo: () => lines.pop(), redo: () => lines.push(name) });
+    };
+
+    addLine('a');
+    history.begin();
+    history.touch({ x: 0, y: 0, width: 4, height: 4 });
+    surface.paint({ x: 0, y: 0, width: 4, height: 4 }, 7);
+    history.commit();
+    addLine('b');
+
+    expect(history.undoDepth).toBe(3);
+    history.undo();
+    expect(lines).toEqual(['a']);
+    expect(surface.at(1, 1)).toBe(7);
+    history.undo();
+    expect(surface.at(1, 1)).toBe(0);
+    history.undo();
+    expect(lines).toEqual([]);
+    expect(history.canUndo).toBe(false);
+
+    history.redo();
+    history.redo();
+    history.redo();
+    expect(lines).toEqual(['a', 'b']);
+    expect(surface.at(1, 1)).toBe(7);
+    // Undo again after a redo still works the right way round.
+    history.undo();
+    expect(lines).toEqual(['a']);
+    history.redo();
+    expect(lines).toEqual(['a', 'b']);
+  });
+
+  it('a new step clears the redo stack', () => {
+    const history = new TileHistory(new FakeSurface(TILE, TILE), 1e9);
+    let n = 0;
+    const step = () => {
+      n++;
+      history.record({ undo: () => n--, redo: () => n++ });
+    };
+    step();
+    history.undo();
+    expect(history.canRedo).toBe(true);
+    step();
+    expect(history.canRedo).toBe(false);
+    expect(n).toBe(1);
+  });
+});
+
 describe('tile keys', () => {
   const size = { width: TILE * 3 - 56, height: TILE * 2 }; // 3 columns, the last one short
 

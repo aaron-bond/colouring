@@ -9,6 +9,7 @@ import { BrushId, ERASER, FIXED_PRESSURE, PAINT, PENCIL, SIZE_FRACTIONS } from '
 import { withRecent } from '../engine/colour';
 import { Diagnostics, megabytes } from '../engine/diagnostics';
 import { ColourDocument } from '../engine/document';
+import { INK_COLOUR, INK_SCREEN, InkOptions, inkOptions, pathData, shapeLine } from '../engine/ink';
 import { InputAction, InputMachine, PointerSample } from '../engine/input';
 import { PointSmoother } from '../engine/smoothing';
 import { Insets, NO_INSETS, Point, Size, View, clampPan, fitView, panBy, pinchView, toDoc, zoomAt } from '../engine/viewport';
@@ -32,7 +33,8 @@ const FILL_REACH = 14;
 // Recent colours are kept on the device (a small preference, not work).
 const RECENTS_KEY = 'colouring.recentColours';
 
-export type Tool = BrushId | 'fill';
+// 'line' (ink lines) is offered on the blank page only.
+export type Tool = BrushId | 'fill' | 'line';
 
 @Component({
   selector: 'app-colouring',
@@ -49,6 +51,7 @@ export class Colouring {
   private readonly fillRef = viewChild.required<ElementRef<HTMLCanvasElement>>('fillCanvas');
   private readonly colourRef = viewChild.required<ElementRef<HTMLCanvasElement>>('colourCanvas');
   private readonly wetRef = viewChild.required<ElementRef<HTMLCanvasElement>>('wetCanvas');
+  private readonly inkDraftRef = viewChild<ElementRef<SVGPathElement>>('inkDraft');
   private readonly topBarRef = viewChild.required<ElementRef<HTMLElement>>('topBar');
   private readonly toolRollRef = viewChild.required<ElementRef<HTMLElement>>('toolRoll');
   private readonly paintTinRef = viewChild.required<ElementRef<HTMLElement>>('paintTin');
@@ -69,6 +72,11 @@ export class Colouring {
   // Colours used lately that aren't in the tin, newest first.
   protected readonly recents = signal<string[]>(loadRecents());
   protected readonly sheetOpen = signal(false);
+  protected readonly blank = computed(() => this.picture()?.category === 'blank');
+  // The ink lines as SVG path data, and how they're drawn.
+  protected readonly inkPaths = signal<string[]>([]);
+  protected readonly inkWidth = signal(0);
+  protected readonly inkColour = INK_COLOUR;
   protected readonly plateNo = computed(() => plateLabel(this.picture()?.plate ?? 0).toLowerCase());
   protected readonly zoomPercent = signal(100);
   protected readonly finishedOpen = signal(false);
@@ -94,6 +102,8 @@ export class Colouring {
     sizeMin: PAINT.sizeMin,
   });
 
+  protected readonly inkTuning = signal<InkOptions>({ ...INK_SCREEN });
+
   private doc: ColourDocument | null = null;
   private readonly input = new InputMachine();
   private readonly diagnostics = new Diagnostics();
@@ -118,6 +128,10 @@ export class Colouring {
   // The line art's walls, rasterised after the picture opens.
   private lineArt: Promise<void> | null = null;
   private lastFill = '-';
+  // The ink line being drawn: its points so far (document px), and the
+  // preview's path data.
+  private inkRaw: Point[] | null = null;
+  private inkDraft = '';
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -188,6 +202,8 @@ export class Colouring {
       size,
     );
     this.doc = doc;
+    doc.onInkChange = (lines) => this.inkPaths.set(lines.map(pathData));
+    this.inkWidth.set(doc.inkWidth);
     const page = this.pageRef().nativeElement;
     page.style.width = `${size.width}px`;
     page.style.height = `${size.height}px`;
@@ -284,6 +300,12 @@ export class Colouring {
             this.fillTap = { at: s, moved: 0 };
             break;
           }
+          if (tool === 'line') {
+            const p = toDoc(this.view, s);
+            this.inkRaw = [p];
+            this.drawInkDraft(`M${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+            break;
+          }
           this.smoother = this.smoothing() ? new PointSmoother() : null;
           const brush =
             tool === 'eraser' ? ERASER : tool === 'paint' ? { ...PAINT, ...this.paintTuning() } : { ...PENCIL, ...this.tuning() };
@@ -296,6 +318,16 @@ export class Colouring {
           const tap = this.fillTap;
           if (tap) {
             for (const s of action.samples) tap.moved = Math.max(tap.moved, Math.hypot(s.x - tap.at.x, s.y - tap.at.y));
+            break;
+          }
+          if (this.inkRaw) {
+            let d = this.inkDraft;
+            for (const s of action.samples) {
+              const p = toDoc(this.view, s);
+              this.inkRaw.push(p);
+              d += ` L${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+            }
+            this.drawInkDraft(d);
             break;
           }
           const t0 = performance.now();
@@ -312,6 +344,10 @@ export class Colouring {
             if (tap.moved < TAP_SLOP) void this.fillAt(tap.at);
             break;
           }
+          if (this.inkRaw) {
+            this.endLine(this.inkRaw);
+            break;
+          }
           const t0 = performance.now();
           doc.endStroke();
           this.dirty = true;
@@ -323,6 +359,11 @@ export class Colouring {
         case 'stroke-cancel':
           if (this.fillTap) {
             this.fillTap = null;
+            break;
+          }
+          if (this.inkRaw) {
+            this.inkRaw = null;
+            this.drawInkDraft('');
             break;
           }
           doc.cancelStroke();
@@ -346,6 +387,31 @@ export class Colouring {
           break;
       }
     }
+  }
+
+  // The freehand stroke becomes a smooth ink line (engine/ink.ts).
+  private endLine(raw: Point[]): void {
+    const doc = this.doc!;
+    this.inkRaw = null;
+    const t0 = performance.now();
+    const line = shapeLine(raw, inkOptions(this.view.scale, this.inkTuning()), doc.inkLines, doc.size);
+    this.drawInkDraft('');
+    if (!line) {
+      this.diagnostics.log('line: too short, dropped');
+      return;
+    }
+    doc.addLine(line);
+    this.dirty = true;
+    this.refreshHistory();
+    const ms = performance.now() - t0;
+    this.diagnostics.log(
+      `line: ${raw.length} points → ${line.points.length}${line.closed ? ', closed' : ''} in ${ms.toFixed(1)} ms · ${this.undoText()}`,
+    );
+  }
+
+  private drawInkDraft(d: string): void {
+    this.inkDraft = d;
+    this.inkDraftRef()?.nativeElement.setAttribute('d', d);
   }
 
   // Fills the shape under a tap with the current colour.
@@ -440,7 +506,7 @@ export class Colouring {
     this.finishedOpen.set(true);
     const t0 = performance.now();
     this.sheetOpen.set(false);
-    flatten([this.fillRef().nativeElement, this.colourRef().nativeElement], picture.svg, doc.size)
+    flatten([this.fillRef().nativeElement, this.colourRef().nativeElement], picture.svg, doc.size, (ctx) => doc.drawInk(ctx))
       .then((png) => {
         this.diagnostics.log(`finished: PNG ${megabytes(png.size)} in ${Math.round(performance.now() - t0)} ms`);
         if (this.finishedOpen()) this.finishedPng.set(png);
@@ -600,6 +666,7 @@ export class Colouring {
           `fingers draw in pen mode ${this.fingersDraw()} · smoothing ${this.smoothing()}`,
           `pencil: width at no pressure ${t.sizeMin} · opacity ${t.opacityMin}–${t.opacityMax} · curve ${t.gamma}`,
           `paint: opacity ${this.paintTuning().strokeAlpha} · softness ${this.paintTuning().softness} · width at no pressure ${this.paintTuning().sizeMin}`,
+          `line (screen px): smoothing ${this.inkTuning().smoothing} · detail ${this.inkTuning().tolerance} · closes within ${this.inkTuning().closeGap} · joins within ${this.inkTuning().snapGap}`,
         ],
       ],
       ['Readout now', this.readoutLines().map((l) => `${l.label}: ${l.value}`)],

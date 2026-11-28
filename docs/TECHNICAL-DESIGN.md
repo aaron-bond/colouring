@@ -97,6 +97,7 @@ src/app/
     diagnostics.ts        event log and copyable report for device tests
     history.ts            tile copy-on-write undo/redo, over several layers
     fill.ts               tap-to-fill: walls, scanline flood, grow under lines
+    ink.ts                the blank page's Line tool: shaping a stroke into a smooth line
     colour.ts             hex/HSV/OKLCH, colour names, recents, palette generator
     save.worker.ts        PNG encoding off the main thread
 ```
@@ -229,7 +230,8 @@ page (CSS transform = viewport)
 ├─ colour       <canvas> at document size: all committed colour
 ├─ wet          <canvas> at document size: the stroke in progress,
 │               CSS opacity = the brush's opacity
-└─ line art     <img src="….svg"> at document size, pointer-events: none
+├─ line art     <img src="….svg"> at document size, pointer-events: none
+└─ ink          <svg> of the blank page's drawn lines (8.1), blank only
 ```
 
 - **Line art stays on top** and is never in a canvas the user can paint
@@ -372,13 +374,54 @@ undo readback), and the eraser now clears both layers. Undo covers both
 layers in one history; each tile copy remembers its layer.
 
 **No gap closing.** Library art must have closed regions, and the
-authoring check in section 10 enforces it.
+authoring check in section 10 enforces it. Lines drawn on the blank
+page close their own gaps instead (8.1).
 
 The earlier design, kept in case speed needs it: on open, a worker runs
 one connected-component pass over the wall mask to build a region label
 map (`Uint16Array`) with each region's bounding box, so a tap is just a
 lookup. Roughly 100-300 ms per picture, and cacheable per picture
 version.
+
+### 8.1 Drawing your own lines (blank page)
+
+Added 2026-11-28 on the owner's request (decision 18). On the blank
+page only, a **Line** tool draws your own line art: a freehand stroke
+becomes a smooth vector line, drawn in the pictures' ink colour and
+weight (3.4 units on an 800-unit side, 8.7 px on the 2048 page), and
+Fill treats it as a wall straight away.
+
+Shaping a stroke (`engine/ink.ts`), on pen lift:
+
+1. Drop it if it's a tap (shorter than the close gap).
+2. Resample evenly, then smooth with a moving average (the window is
+   cut short near an open line's ends, which stay put).
+3. **Close** it if its ends are within the close gap and it went
+   somewhere in between.
+4. **Join loose ends**: an end within the join gap of another line, its
+   own stroke (a "6", a "P") or the page's edge is extended onto it.
+   This is what stops a fill leaking through a near miss.
+5. Keep only the points needed (Ramer-Douglas-Peucker), split long
+   spans so straight runs stay straight, and draw a centripetal
+   Catmull-Rom spline through them as cubic Béziers (it never loops or
+   overshoots).
+
+All four distances are in screen px (smoothing 12, detail 1.5, closes
+within 28, joins within 22), so lines behave the same at any zoom, and
+all four are sliders in the gear's Tuning panel.
+
+The lines live in an inline `<svg>` over the line art; the stroke in
+progress is previewed there as a raw path. The document keeps them,
+and adding or undoing one rebuilds the walls only in that line's area
+(the art's walls, plus every line rasterised and thresholded as the
+art is). Adding a line is a step in the same undo history as strokes
+and fills (`TileHistory.record`, 9.1). The export draws them over the
+line art.
+
+Not yet (decision 18): deleting an older line (undo covers recent
+ones; the Eraser leaves lines alone), shape help (hold to make a
+straight line or circle), and saving them, which comes with
+milestone 4.
 
 ## 9. Undo, redo and saving
 
@@ -408,6 +451,10 @@ The colour layer is split into 256×256 tiles.
     3072. Only large eraser sweeps come close in v1; fill would later.
 - The sample's "one full snapshot per stroke, capped at 25" is gone:
   memory now scales with what was actually touched.
+
+Steps that aren't pixels (adding an ink line, 8.1) go in the same
+stacks as a pair of undo/redo functions (`record()`), so they keep
+their place in the order.
 
 **Trade-off:** undo history is lost when the app reloads; the picture
 itself is kept. If that matters later, add a stroke log alongside.
@@ -665,7 +712,8 @@ first, then the utilities, then more pictures.
    that aren't in the tin (kept on the device), and Pastels, Earth,
    Skin tones and Greys. A mixed colour is named in words ("pale
    blue"). **Suggested palettes** added 2026-11-22 (tester request
-   below).
+   below). **The Line tool** on the blank page added 2026-11-28
+   (section 8.1).
 6. **Library content:** `check-pictures`, the 5 launch plates. Started
    early on request (2026-11-19): a butterfly, a princess castle, a moon
    and stars, and a blank page ("Tabula rasa", plate 0: no number or
@@ -808,3 +856,11 @@ From the owner, 2026-11-21:
     milestone 4 closes. Until then features and behaviour are in flux:
     no compatibility with earlier versions, no migrations, and art is
     edited in place rather than versioned.
+
+From the owner, 2026-11-28:
+
+18. **Your own line art on the blank page.** A Line tool turns a
+    freehand stroke into a smooth vector line that Fill treats as a
+    wall. Blank page only, in one fixed weight that matches the
+    pictures. Deleting older lines, shape help (straight lines,
+    circles) and saving the lines are deferred.

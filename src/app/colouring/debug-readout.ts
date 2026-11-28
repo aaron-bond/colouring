@@ -1,4 +1,5 @@
 import { Component, input, model, output, signal } from '@angular/core';
+import { InkOptions } from '../engine/ink';
 
 // The debug readout (TECHNICAL-DESIGN.md 15, milestone 2), carried over
 // from the spike. The gear in the colouring screen's bottom-left corner
@@ -68,6 +69,22 @@ export interface PaintTuning {
           <label>
             Paint width at no pressure {{ pct(paint().sizeMin) }}
             <input type="range" min="0.1" max="1" step="0.05" [value]="paint().sizeMin" (input)="tunePaint('sizeMin', $event)" />
+          </label>
+          <label>
+            Line smoothing {{ ink().smoothing }} px
+            <input type="range" min="0" max="40" step="1" [value]="ink().smoothing" (input)="tuneInk('smoothing', $event)" />
+          </label>
+          <label>
+            Line detail {{ ink().tolerance }} px (higher is simpler)
+            <input type="range" min="0.5" max="6" step="0.5" [value]="ink().tolerance" (input)="tuneInk('tolerance', $event)" />
+          </label>
+          <label>
+            Line closes within {{ ink().closeGap }} px
+            <input type="range" min="0" max="80" step="2" [value]="ink().closeGap" (input)="tuneInk('closeGap', $event)" />
+          </label>
+          <label>
+            Line joins within {{ ink().snapGap }} px
+            <input type="range" min="0" max="60" step="2" [value]="ink().snapGap" (input)="tuneInk('snapGap', $event)" />
           </label>
           <button type="button" (click)="clear.emit()">Clear log</button>
         </div>
@@ -155,6 +172,8 @@ export class DebugReadout {
   readonly smoothing = model.required<boolean>();
   readonly tuning = model.required<PencilTuning>();
   readonly paint = model.required<PaintTuning>();
+  // Line tool options, in screen px.
+  readonly ink = model.required<InkOptions>();
   readonly copy = output<void>();
   readonly clear = output<void>();
   protected readonly open = signal(false);
@@ -166,6 +185,11 @@ export class DebugReadout {
   protected tunePaint(key: keyof PaintTuning, event: Event): void {
     const value = Number((event.target as HTMLInputElement).value);
     this.paint.set({ ...this.paint(), [key]: value });
+  }
+
+  protected tuneInk(key: keyof InkOptions, event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    this.ink.set({ ...this.ink(), [key]: value });
   }
 
   protected tune(key: keyof PencilTuning, event: Event): void {

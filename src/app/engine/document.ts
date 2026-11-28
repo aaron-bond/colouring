@@ -12,6 +12,11 @@
 // commit builds each tile on a scratch canvas before compositing it once
 // at that opacity (decision 11's note on stroke-opacity brushes).
 //
+// Ink lines (the blank page's Line tool, section 8.1) are vectors, drawn
+// by the screen as SVG over the page. The document keeps them, adds them
+// to the fill walls, and puts adding one in the same undo order as the
+// pixel steps.
+//
 // The colour layer is CPU-backed (`willReadFrequently`): undo reads tiles
 // back on every commit, and on the OnePlus that was 3-5x faster than from
 // a GPU canvas (11.1). The wet layer is never read back, so it stays on
@@ -20,8 +25,9 @@
 
 import { BrushSpec, Dab, SIZE_FRACTIONS, StrokePlanner } from './brush';
 import { hexToRgb } from './colour';
-import { FillMap, paintRegion } from './fill';
+import { FillMap, WALL_ALPHA, paintRegion } from './fill';
 import { Rect, Size, TILE, TileHistory, canvasSurface, tileKeysIn, tileRect } from './history';
+import { INK_COLOUR, INK_WIDTH_FRACTION, InkLine, lineBounds, pathData } from './ink';
 import { Point } from './viewport';
 
 export const UNDO_BUDGET_BYTES = 150 * 1024 * 1024;
@@ -65,6 +71,15 @@ export class ColourDocument {
   private stroke: Stroke | null = null;
   // The line art as walls, once it has been rasterised (setLineArt).
   private fillMap: FillMap | null = null;
+  // The walls the fill map uses (the line art plus the ink lines), and the
+  // line art's own, to rebuild an area from when a line comes or goes.
+  private walls: Uint8Array | null = null;
+  private artWalls: Uint8Array | null = null;
+  private ink: { line: InkLine; path: Path2D; bounds: Rect }[] = [];
+  // Ink lines are drawn this wide, like the pictures' own lines.
+  readonly inkWidth: number;
+  // Called whenever the ink lines change (added, undone, redone).
+  onInkChange: ((lines: InkLine[]) => void) | null = null;
 
   constructor(
     canvases: DocumentCanvases,
@@ -81,11 +96,80 @@ export class ColourDocument {
     this.wetCtx = canvases.wet.getContext('2d')!;
     this.wetCanvas = canvases.wet;
     this.history = new TileHistory([canvasSurface(this.fillCtx), canvasSurface(this.colourCtx)], budgetBytes);
+    this.inkWidth = INK_WIDTH_FRACTION * Math.max(size.width, size.height);
   }
 
   // The line art's wall mask (fill.ts), one byte per document pixel.
   setLineArt(walls: Uint8Array): void {
+    this.artWalls = walls.slice();
+    this.walls = walls;
     this.fillMap = new FillMap(walls, this.size.width, this.size.height);
+    // Lines drawn before the walls were ready.
+    if (this.ink.length) this.rewall({ x: 0, y: 0, ...this.size });
+  }
+
+  get inkLines(): InkLine[] {
+    return this.ink.map((i) => i.line);
+  }
+
+  // Adds an ink line, as one undo step.
+  addLine(line: InkLine): void {
+    const entry = { line, path: new Path2D(pathData(line)), bounds: lineBounds(line, this.inkWidth) };
+    const add = () => {
+      this.ink = [...this.ink, entry];
+      this.inkChanged(entry.bounds);
+    };
+    const remove = () => {
+      this.ink = this.ink.filter((i) => i !== entry);
+      this.inkChanged(entry.bounds);
+    };
+    this.endStroke();
+    add();
+    this.history.record({ undo: remove, redo: add }, line.points.length * 16);
+  }
+
+  // Draws the ink lines (for the export).
+  drawInk(ctx: CanvasRenderingContext2D): void {
+    ctx.save();
+    ctx.strokeStyle = INK_COLOUR;
+    ctx.lineWidth = this.inkWidth;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const { path } of this.ink) ctx.stroke(path);
+    ctx.restore();
+  }
+
+  private inkChanged(area: Rect): void {
+    this.rewall(area);
+    this.onInkChange?.(this.inkLines);
+  }
+
+  // Rebuilds the walls inside `area`: the line art's, plus every ink line
+  // rasterised as it's drawn, thresholded as the line art is.
+  private rewall(area: Rect): void {
+    const walls = this.walls;
+    const art = this.artWalls;
+    if (!walls || !art) return;
+    const { width, height } = this.size;
+    const x0 = Math.max(0, area.x);
+    const y0 = Math.max(0, area.y);
+    const x1 = Math.min(width, area.x + area.width);
+    const y1 = Math.min(height, area.y + area.height);
+    if (x1 <= x0 || y1 <= y0) return;
+    const w = x1 - x0;
+    const h = y1 - y0;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    ctx.translate(-x0, -y0);
+    this.drawInk(ctx);
+    const alpha = ctx.getImageData(0, 0, w, h).data;
+    for (let y = 0; y < h; y++) {
+      const row = (y0 + y) * width + x0;
+      for (let x = 0; x < w; x++) walls[row + x] = art[row + x] || alpha[(y * w + x) * 4 + 3] >= WALL_ALPHA ? 1 : 0;
+    }
+    canvas.width = canvas.height = 0;
   }
 
   get canFill(): boolean {
