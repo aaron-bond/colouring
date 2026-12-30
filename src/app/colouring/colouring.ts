@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, inject, input, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AppUpdates } from '../core/app-updates';
 import { CatalogueService, Picture, documentSize } from '../core/catalogue.service';
@@ -11,6 +11,7 @@ import { Diagnostics, megabytes } from '../engine/diagnostics';
 import { ColourDocument } from '../engine/document';
 import { INK_COLOUR, INK_SCREEN, InkOptions, inkOptions, pathData, shapeLine } from '../engine/ink';
 import { InputAction, InputMachine, PointerSample } from '../engine/input';
+import { NUMBER_PX, NumberSheet, coveredSpots, parseSheet, scaleToShow, spotsFor } from '../engine/numbers';
 import { PointSmoother } from '../engine/smoothing';
 import { Insets, NO_INSETS, Point, Size, View, clampPan, fitView, panBy, pinchView, toDoc, zoomAt } from '../engine/viewport';
 import { Finished } from '../finished/finished';
@@ -36,6 +37,20 @@ const RECENTS_KEY = 'colouring.recentColours';
 // 'line' (ink lines) is offered on the blank page only.
 export type Tool = BrushId | 'fill' | 'line';
 
+// A colour in the tin; with paint by numbers on, the picture's palette
+// carries its numbers.
+export interface TinPaint extends Paint {
+  n?: number;
+}
+
+// A paint-by-numbers spot as drawn: document px, and the zoom it needs.
+interface ShownSpot {
+  x: number;
+  y: number;
+  n: number;
+  minScale: number;
+}
+
 @Component({
   selector: 'app-colouring',
   imports: [RouterLink, ColourSheet, DebugReadout, Finished],
@@ -52,6 +67,8 @@ export class Colouring {
   private readonly colourRef = viewChild.required<ElementRef<HTMLCanvasElement>>('colourCanvas');
   private readonly wetRef = viewChild.required<ElementRef<HTMLCanvasElement>>('wetCanvas');
   private readonly inkDraftRef = viewChild<ElementRef<SVGPathElement>>('inkDraft');
+  private readonly numbersRef = viewChild<ElementRef<SVGSVGElement>>('numbersLayer');
+  private readonly injector = inject(Injector);
   private readonly topBarRef = viewChild.required<ElementRef<HTMLElement>>('topBar');
   private readonly toolRollRef = viewChild.required<ElementRef<HTMLElement>>('toolRoll');
   private readonly paintTinRef = viewChild.required<ElementRef<HTMLElement>>('paintTin');
@@ -67,8 +84,27 @@ export class Colouring {
   protected readonly sizeIndex = signal(2);
   protected readonly sizes = SIZE_FRACTIONS.map((_, i) => i);
   protected readonly dotSizes = DOT_SIZES;
-  protected readonly paints = PAINTS;
   protected readonly paint = signal<Paint>(DEFAULT_PAINT);
+  // Paint by numbers (engine/numbers.ts): the picture's sheet, if it has
+  // one, its spots, and which have colour over them.
+  protected readonly numberSheet = signal<NumberSheet | null>(null);
+  protected readonly numbersOn = signal(false);
+  protected readonly numberSpots = signal<ShownSpot[]>([]);
+  protected readonly covered = signal<Uint8Array>(new Uint8Array(0));
+  private readonly numberPaints = computed<TinPaint[]>(() =>
+    (this.numberSheet()?.palette ?? []).map((p, i) => ({ name: p.name, hex: p.hex.toUpperCase(), n: i + 1 })),
+  );
+  // The tin: the picture's numbered palette while paint by numbers is on.
+  protected readonly paints = computed<TinPaint[]>(() => (this.numbersOn() ? this.numberPaints() : PAINTS));
+  // The current colour's number, which is ringed on the page.
+  protected readonly selectedNumber = computed(() =>
+    this.numbersOn() ? (this.numberPaints().find((p) => p.hex === this.paint().hex.toUpperCase())?.n ?? 0) : 0,
+  );
+  protected readonly paintLabel = computed(() =>
+    this.selectedNumber() ? `${this.selectedNumber()} · ${this.paint().name}` : this.paint().name,
+  );
+  // Which spots are hidden for want of room at the current zoom.
+  private numbersSmall: Uint8Array = new Uint8Array(0);
   // Colours used lately that aren't in the tin, newest first.
   protected readonly recents = signal<string[]>(loadRecents());
   protected readonly sheetOpen = signal(false);
@@ -128,6 +164,7 @@ export class Colouring {
   // The line art's walls, rasterised after the picture opens.
   private lineArt: Promise<void> | null = null;
   private lastFill = '-';
+  private lastNumbers = '-';
   // The ink line being drawn: its points so far (document px), and the
   // preview's path data.
   private inkRaw: Point[] | null = null;
@@ -214,12 +251,24 @@ export class Colouring {
     this.applyView();
     // Fill needs the lines as walls; drawing doesn't wait for them.
     const t0 = performance.now();
+    if (picture.numbers) void this.loadNumbers(picture.numbers, size);
     this.lineArt = lineArtWalls(picture.svg, size)
       .then((walls) => {
         doc.setLineArt(walls);
         this.diagnostics.log(`line art ready for fill in ${Math.round(performance.now() - t0)} ms`);
       })
       .catch((err: unknown) => this.diagnostics.log(`line art failed: ${String(err)}`));
+  }
+
+  private async loadNumbers(url: string, size: Size): Promise<void> {
+    try {
+      const sheet = parseSheet(await fetch(url).then((res) => res.json()));
+      this.numberSpots.set(spotsFor(sheet, size).map((s) => ({ x: s.x, y: s.y, n: s.n, minScale: scaleToShow(s) })));
+      this.numberSheet.set(sheet);
+      this.diagnostics.log(`paint by numbers: ${sheet.spots.length} areas, ${sheet.palette.length} colours`);
+    } catch (err) {
+      this.diagnostics.log(`paint by numbers failed: ${String(err)}`);
+    }
   }
 
   // ---- Pointer input -------------------------------------------------------
@@ -541,9 +590,54 @@ export class Colouring {
     this.resolveLeave = null;
   }
 
+  // After every change to the page: undo and redo, and which numbers
+  // have colour over them.
   private refreshHistory(): void {
     this.canUndo.set(this.doc?.canUndo ?? false);
     this.canRedo.set(this.doc?.canRedo ?? false);
+    this.refreshCovered();
+  }
+
+  // ---- Paint by numbers ------------------------------------------------------
+
+  protected toggleNumbers(): void {
+    const on = !this.numbersOn();
+    this.numbersOn.set(on);
+    this.diagnostics.log(`paint by numbers ${on ? 'on' : 'off'}`);
+    if (!on) return;
+    this.refreshCovered();
+    // The layer is drawn on the next render; size its numbers for the zoom then.
+    afterNextRender(() => this.sizeNumbers(true), { injector: this.injector });
+  }
+
+  private refreshCovered(): void {
+    const doc = this.doc;
+    if (!doc || !this.numbersOn()) return;
+    const t0 = performance.now();
+    this.covered.set(coveredSpots(this.numberSpots().map((s) => ({ ...s, room: 0 })), (x, y) => doc.alphaAt(x, y)));
+    this.lastNumbers = `${this.covered().reduce((n, c) => n + c, 0)} of ${this.numberSpots().length} coloured over · checked in ${(performance.now() - t0).toFixed(1)} ms`;
+  }
+
+  // Keeps the numbers one size on screen, and shows only those whose areas
+  // have room for them at this zoom. Straight to the DOM: it runs every
+  // frame of a pinch.
+  private sizeNumbers(all = false): void {
+    const svg = this.numbersRef()?.nativeElement;
+    if (!svg) return;
+    const scale = this.view.scale;
+    svg.style.setProperty('--fs', String(NUMBER_PX / scale));
+    const spots = this.numberSpots();
+    if (this.numbersSmall.length !== spots.length) {
+      this.numbersSmall = new Uint8Array(spots.length);
+      all = true;
+    }
+    const groups = svg.children;
+    for (let i = 0; i < spots.length && i < groups.length; i++) {
+      const small = scale < spots[i].minScale ? 1 : 0;
+      if (!all && small === this.numbersSmall[i]) continue;
+      this.numbersSmall[i] = small;
+      groups[i].classList.toggle('small', small === 1);
+    }
   }
 
   // ---- View ----------------------------------------------------------------
@@ -595,6 +689,7 @@ export class Colouring {
     const { scale, tx, ty } = this.view;
     this.pageRef().nativeElement.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
     this.viewDirty = false;
+    if (this.numbersOn()) this.sizeNumbers();
     if (this.doc) this.zoomPercent.set(Math.round((scale / fitView(this.doc.size, this.stage, this.insets).scale) * 100));
   }
 
@@ -621,6 +716,7 @@ export class Colouring {
       { label: 'stroke', value: s ? `${s.tool} by ${s.kind} · ${s.hz ?? '-'} Hz · ${s.samples} samples` : '-' },
       { label: 'pressure', value: s ? `${s.pressureMin.toFixed(2)}–${s.pressureMax.toFixed(2)} (avg ${s.pressureAvg.toFixed(2)})` : '-' },
       { label: 'fill', value: this.lastFill },
+      { label: 'numbers', value: this.numberSheet() ? (this.numbersOn() ? this.lastNumbers : 'off') : 'none for this picture' },
       { label: 'draw', value: s?.drawMsPerEvent != null ? `${s.drawMsPerEvent.toFixed(2)} ms/event` : '-' },
       { label: 'commit', value: `${d.lastCommitMs.toFixed(1)} ms` },
       { label: 'frame', value: `${frames.avg.toFixed(1)} ms avg · ${frames.max.toFixed(0)} ms max` },

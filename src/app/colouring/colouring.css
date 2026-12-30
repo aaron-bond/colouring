@@ -59,6 +59,47 @@ svg {
   pointer-events: none;
 }
 
+/* Paint by numbers: printed-looking numbers, one size on screen at any
+   zoom (--fs is set in document px from the view scale). A number goes
+   once colour covers it, and waits until its area has room on screen. */
+.numbers {
+  --fs: 14;
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+.numbers text {
+  font-size: calc(var(--fs) * 1px);
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #8b7a62;
+  stroke: #fffdf7;
+  stroke-width: calc(var(--fs) * 0.22px);
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.numbers circle {
+  r: 0;
+}
+
+.spot.on circle {
+  r: calc(var(--fs) * 0.95px);
+  fill: #fff8e6;
+  stroke: var(--accent);
+  stroke-width: calc(var(--fs) * 0.16px);
+}
+
+.spot.on text {
+  fill: var(--accent);
+  font-weight: 600;
+}
+
+.spot.covered,
+.spot.small {
+  display: none;
+}
+
 /* ---- Top bar ------------------------------------------------------------ */
 
 .top-bar {
@@ -302,6 +343,82 @@ svg {
   outline-offset: 2px;
 }
 
+/* A palette colour's number, as on a paint-by-numbers card. */
+.pan {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  left: -6px;
+  top: -7px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 11px/18px var(--mono);
+  text-align: center;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+  pointer-events: none;
+}
+
+.pans.numbered {
+  padding-top: 4px;
+}
+
+/* The Paint by numbers switch in the top bar. */
+.numbers-toggle {
+  gap: 10px;
+}
+
+.numbers-toggle svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  background: #c9bca4;
+  transition: background 0.15s;
+}
+
+.switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fffdf7;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  transition: left 0.15s;
+}
+
+.switch.on {
+  background: #2f8f5b;
+}
+
+.switch.on i {
+  left: 19px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch i {
+    transition: none;
+  }
+}
+
 /* The ＋ that opens the colour sheet. */
 .more {
   display: flex;
@@ -459,6 +576,15 @@ svg {
     padding: 0;
   }
 
+  /* The switch says it all: no icon or words (the button keeps its name). */
+  .numbers-icon {
+    display: none;
+  }
+
+  .numbers-toggle {
+    padding: 0 10px;
+  }
+
   .finish {
     padding: 0 14px;
   }
@@ -504,6 +630,17 @@ svg {
 @media (max-width: 480px) {
   .title {
     display: none;
+  }
+
+  /* Room for the Paint by numbers switch across a phone. */
+  .top-bar .paper-button:not(.finish) {
+    min-width: 46px;
+  }
+
+  .top-bar .paper-button.icon,
+  .paper-button.back,
+  .zoom {
+    width: 46px;
   }
 
   /* Four tools and five sizes across a phone: icons only (the names stay

@@ -654,3 +654,66 @@ test.describe('ink lines on the blank page', () => {
     expect(dark).toBe(true);
   });
 });
+
+test.describe('paint by numbers', () => {
+  const shown = (page: Page) => page.locator('svg.numbers .spot:not(.small):not(.covered)');
+
+  test('is offered only on pictures that have numbers', async ({ page }) => {
+    await open(page, 'blank');
+    await expect(page.getByRole('button', { name: 'Paint by numbers' })).toHaveCount(0);
+    await page.goto('');
+    await open(page, 'butterfly');
+    await expect(page.getByRole('button', { name: 'Paint by numbers' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('shows numbers and the picture’s palette, and colouring over a number removes it', async ({ page }) => {
+    await open(page, 'butterfly');
+    const toggle = page.getByRole('button', { name: 'Paint by numbers' });
+    await expect(page.locator('svg.numbers')).toHaveCount(0);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(await shown(page).count()).toBeGreaterThan(10);
+
+    // The tin holds the picture's six colours, numbered.
+    const tin = page.getByRole('group', { name: 'Colours' });
+    await expect(tin.locator('.pan')).toHaveCount(6);
+    await tin.getByRole('button', { name: '4, marigold' }).click();
+    await expect(page.getByRole('img', { name: 'Current colour: 4 · marigold' })).toBeVisible();
+    const fours = page.locator('svg.numbers .spot.on:not(.small):not(.covered)');
+    const count = await fours.count();
+    expect(count).toBeGreaterThan(1);
+
+    // Fill the area under a 4: its number goes; undo brings it back.
+    const stage = (await page.locator('.stage').boundingBox())!;
+    const box = (await fours.first().locator('text').boundingBox())!;
+    await page.getByRole('button', { name: 'Fill' }).click();
+    await tap(page, 'pen', box.x - stage.x + box.width / 2, box.y - stage.y + box.height / 2);
+    await expect(fours).toHaveCount(count - 1);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(fours).toHaveCount(count);
+
+    // Off: no numbers, and the usual tin.
+    await toggle.click();
+    await expect(page.locator('svg.numbers')).toHaveCount(0);
+    await expect(tin.locator('.pan')).toHaveCount(16);
+    await expect(tin.locator('.badge')).toHaveCount(0);
+  });
+
+  test('small areas get their numbers once zoomed in far enough', async ({ page }) => {
+    await open(page, 'butterfly');
+    await page.getByRole('button', { name: 'Paint by numbers' }).click();
+    await expect.poll(() => shown(page).count()).toBeGreaterThan(10);
+    const atFit = await shown(page).count();
+    expect(await page.locator('svg.numbers .spot.small').count()).toBeGreaterThan(0);
+    const fontAtFit = await page.locator('svg.numbers').evaluate((el) => getComputedStyle(el).getPropertyValue('--fs'));
+
+    const [cx, cy] = await pageCentre(page);
+    for (let i = 0; i < 12; i++) {
+      await page.locator('.stage').dispatchEvent('wheel', { deltaY: -300, clientX: cx, clientY: cy });
+    }
+    await expect.poll(() => page.locator('svg.numbers .spot.small').count()).toBeLessThan(atFit);
+    // Numbers keep one size on screen: smaller in document terms.
+    const fontZoomed = await page.locator('svg.numbers').evaluate((el) => getComputedStyle(el).getPropertyValue('--fs'));
+    expect(Number(fontZoomed)).toBeLessThan(Number(fontAtFit));
+  });
+});

@@ -192,6 +192,12 @@ export class ColourDocument {
     return { pixels: region.count, rect };
   }
 
+  // The higher of the fill and colour layers' alpha at a pixel (0-255).
+  alphaAt(x: number, y: number): number {
+    if (x < 0 || y < 0 || x >= this.size.width || y >= this.size.height) return 0;
+    return Math.max(this.fillCtx.getImageData(x, y, 1, 1).data[3], this.colourCtx.getImageData(x, y, 1, 1).data[3]);
+  }
+
   get canUndo(): boolean {
     return this.history.canUndo;
   }

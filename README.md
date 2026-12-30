@@ -7,9 +7,14 @@ components and signals).
 
 **Status:** MVP in progress: milestone 3 (a working app in the C1
 theme), plus tap-to-fill and the colour sheet from milestone 5. Pick a
-plate from the field guide, colour it with Pencil, Paint, Fill and Eraser, or draw your own lines on the blank page with Line
-(the ＋ on the paint tin has more colours, a mixer and suggested palettes), then download or
-share it. Nothing is saved yet; that's milestone 4.
+plate from the field guide, colour it with Pencil, Paint, Fill and Eraser
+(the ＋ on the paint tin has more colours, a mixer and suggested palettes),
+or draw your own lines on the blank page with Line. Switch on Paint by
+numbers to colour from the picture's own numbered palette. Then download
+or share it. Nothing is saved yet; that's milestone 4.
+
+Paint-by-numbers sheets are built from a filled reference in
+`art/numbers/` with `npm run numbers` (`docs/TECHNICAL-DESIGN.md` 8.2).
 
 ## Docs
 

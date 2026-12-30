@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <!-- Paint-by-numbers reference for butterfly.v1.svg: see scripts/numbers.mjs. -->
+  <defs>
+    <path id="upper" d="M15,-30 C55,-150 190,-215 245,-175 C290,-140 272,-62 228,-22 C180,18 80,16 15,0 Z"/>
+    <path id="upper-inner" d="M50,-42 C84,-124 166,-164 204,-146 C232,-130 224,-86 196,-62 C160,-34 98,-28 50,-42 Z"/>
+    <path id="lower" d="M15,12 C90,18 188,40 210,108 C226,166 172,212 122,192 C80,176 42,124 15,44 Z"/>
+    <path id="lower-spot" d="M150,112 C176,108 190,132 178,152 C166,170 138,164 134,142 C130,126 138,114 150,112 Z"/>
+    <g id="spots">
+      <circle cx="185" cy="-118" r="22"/><circle cx="122" cy="-80" r="13"/>
+      <circle cx="238" cy="-146" r="7"/><circle cx="248" cy="-104" r="6"/>
+    </g>
+    <g id="flower-petals">
+      <circle cx="0" cy="-26.4" r="13.6"/><circle cx="25.1" cy="-8.2" r="13.6"/><circle cx="15.5" cy="21.4" r="13.6"/>
+      <circle cx="-15.5" cy="21.4" r="13.6"/><circle cx="-25.1" cy="-8.2" r="13.6"/>
+    </g>
+  </defs>
+  <g data-name="sky" fill="#A5D8FF"><rect width="600" height="600"/></g>
+  <g data-name="deep orange" fill="#E8590C">
+    <use href="#upper" transform="translate(300 292)"/><use href="#upper" transform="translate(300 292) scale(-1 1)"/>
+    <use href="#lower" transform="translate(300 292)"/><use href="#lower" transform="translate(300 292) scale(-1 1)"/>
+  </g>
+  <g data-name="rose" fill="#F06595">
+    <use href="#flower-petals" transform="translate(70 540)"/><use href="#flower-petals" transform="translate(530 540)"/>
+    <use href="#flower-petals" transform="translate(60 70) scale(0.728)"/><use href="#flower-petals" transform="translate(545 60) scale(0.728)"/>
+  </g>
+  <g data-name="marigold" fill="#FCC419">
+    <use href="#upper-inner" transform="translate(300 292)"/><use href="#upper-inner" transform="translate(300 292) scale(-1 1)"/>
+    <use href="#lower-spot" transform="translate(300 292)"/><use href="#lower-spot" transform="translate(300 292) scale(-1 1)"/>
+    <circle cx="70" cy="540" r="11"/><circle cx="530" cy="540" r="11"/><circle cx="60" cy="70" r="8"/><circle cx="545" cy="60" r="8"/>
+  </g>
+  <g data-name="white" fill="#FFFFFF">
+    <use href="#spots" transform="translate(300 292)"/><use href="#spots" transform="translate(300 292) scale(-1 1)"/>
+  </g>
+  <g data-name="umber" fill="#5C3D2E">
+    <ellipse cx="300" cy="305" rx="15" ry="100"/><circle cx="300" cy="186" r="19"/>
+    <circle cx="229" cy="82" r="8"/><circle cx="371" cy="82" r="8"/>
+    <path d="M292,168 C285,130 270,100 236,84 M308,168 C315,130 330,100 364,84" fill="none" stroke="#5C3D2E" stroke-width="10"/>
+  </g>
+</svg>

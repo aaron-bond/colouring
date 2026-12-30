@@ -13,6 +13,8 @@ export interface Picture {
   difficulty: 1 | 2 | 3 | 4;
   svg: string;
   docLongSide: number;
+  // Its paint-by-numbers sheet (engine/numbers.ts), if it has one.
+  numbers?: string;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -375,6 +375,17 @@ https://claude.ai/artifact/Td9TKygaeBauAtF3jB9dcw (tablet landscape,
    then replaying a fill depends on everything painted before it.
 5. Portrait tablet and phone layouts aren't drawn yet.
 
+### Paint by numbers (2026-12-30)
+
+Asked for by the owner and mocked up on the design canvas under
+"Colour by numbers · numbers as an overlay". Numbers are an optional
+overlay on the pictures we have, switched on and off by a "Paint by
+numbers" switch in the top bar, not a separate mode or entry point.
+With it on, every area shows a number and the paint tin holds the
+picture's own colours, each pan numbered. Any tool works, nothing
+checks the colours or counts progress, and colouring over a number
+removes it. Built as described in `TECHNICAL-DESIGN.md` 8.2.
+
 ### Theme experiments
 
 Five alternative library screens, each taking its look from an unusual

@@ -16,6 +16,16 @@
     @if (picture(); as p) {
       <img class="layer lines" [src]="p.svg" alt="" draggable="false" />
     }
+    @if (numbersOn() && docSize(); as size) {
+      <svg class="layer lines numbers" #numbersLayer [attr.viewBox]="'0 0 ' + size.width + ' ' + size.height" aria-hidden="true">
+        @for (s of numberSpots(); track $index) {
+          <g class="spot" [class.on]="s.n === selectedNumber()" [class.covered]="covered()[$index] === 1">
+            <circle [attr.cx]="s.x" [attr.cy]="s.y" />
+            <text [attr.x]="s.x" [attr.y]="s.y">{{ s.n }}</text>
+          </g>
+        }
+      </svg>
+    }
     @if (blank() && docSize(); as size) {
       <svg class="layer lines ink" [attr.viewBox]="'0 0 ' + size.width + ' ' + size.height" aria-hidden="true">
         <g fill="none" [attr.stroke]="inkColour" [attr.stroke-width]="inkWidth()" stroke-linecap="round" stroke-linejoin="round">
@@ -53,6 +63,21 @@
     </button>
   </div>
   <div class="right">
+    @if (numberSheet()) {
+      <button
+        type="button"
+        class="paper-button numbers-toggle"
+        aria-label="Paint by numbers"
+        [attr.aria-pressed]="numbersOn()"
+        (click)="toggleNumbers()"
+      >
+        <svg class="numbers-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M8 9.5l1.5-1V16" /><path d="M13 10a1.8 1.8 0 0 1 3.4.6c0 1.6-3.4 3-3.4 5.4h3.6" />
+        </svg>
+        <span class="wide-only">Paint by numbers</span>
+        <span class="switch" [class.on]="numbersOn()" aria-hidden="true"><i></i></span>
+      </button>
+    }
     <button type="button" class="paper-button zoom" [attr.aria-label]="'Zoom ' + zoomPercent() + '%, tap to fit'" (click)="fit()">
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
       <span>{{ zoomPercent() }}%</span>
@@ -117,21 +142,25 @@
 
 <div class="paint-tin" #paintTin role="group" aria-label="Colours">
   <div class="current">
-    <span class="swatch" role="img" [attr.aria-label]="'Current colour: ' + paint().name" [style.background]="paint().hex"></span>
-    <span class="hand">{{ paint().name }}</span>
+    <span class="swatch" role="img" [attr.aria-label]="'Current colour: ' + paintLabel()" [style.background]="paint().hex"></span>
+    <span class="hand">{{ paintLabel() }}</span>
   </div>
   <span class="divider" aria-hidden="true"></span>
-  <div class="pans">
-    @for (p of paints; track p.hex) {
+  <div class="pans" [class.numbered]="numbersOn()">
+    @for (p of paints(); track p.hex) {
       <button
         type="button"
         class="pan"
-        [class.on]="paint() === p && tool() !== 'eraser'"
-        [attr.aria-pressed]="paint() === p"
-        [attr.aria-label]="p.name"
+        [class.on]="paint().hex === p.hex && tool() !== 'eraser'"
+        [attr.aria-pressed]="paint().hex === p.hex"
+        [attr.aria-label]="p.n ? p.n + ', ' + p.name : p.name"
         [style.background]="p.hex"
         (click)="choosePaint(p)"
-      ></button>
+      >
+        @if (p.n) {
+          <b class="badge" aria-hidden="true">{{ p.n }}</b>
+        }
+      </button>
     }
   </div>
   <button

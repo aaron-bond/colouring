@@ -98,6 +98,7 @@ src/app/
     history.ts            tile copy-on-write undo/redo, over several layers
     fill.ts               tap-to-fill: walls, scanline flood, grow under lines
     ink.ts                the blank page's Line tool: shaping a stroke into a smooth line
+    numbers.ts            paint by numbers: sheets, which numbers fit, which are coloured over
     colour.ts             hex/HSV/OKLCH, colour names, recents, palette generator
     save.worker.ts        PNG encoding off the main thread
 ```
@@ -231,6 +232,7 @@ page (CSS transform = viewport)
 ├─ wet          <canvas> at document size: the stroke in progress,
 │               CSS opacity = the brush's opacity
 ├─ line art     <img src="….svg"> at document size, pointer-events: none
+├─ numbers      <svg> of paint-by-numbers numbers (8.2), while it's on
 └─ ink          <svg> of the blank page's drawn lines (8.1), blank only
 ```
 
@@ -423,6 +425,44 @@ ones; the Eraser leaves lines alone), shape help (hold to make a
 straight line or circle), and saving them, which comes with
 milestone 4.
 
+### 8.2 Paint by numbers
+
+Added 2026-12-30 on request (decision 19; mock-ups on the design canvas
+under "Colour by numbers"). An **optional overlay** on any picture that
+has a sheet, not a separate mode: a **Paint by numbers** switch in the
+top bar (beside the zoom chip) shows a number in every area and swaps
+the paint tin for the picture's own palette, each pan badged with its
+number. Choosing a pan rings that number's places on the page.
+
+- **Nothing is checked.** Any tool and any colour may go anywhere; there
+  is no progress or "done". A number simply **goes once colour covers
+  its spot**, whatever the colour, and comes back if that colour is
+  undone or erased. After every change (`refreshHistory`) each spot's
+  pixel is read from the fill and colour layers; covered at alpha 40.
+  About 0.4 ms for 60 spots.
+- **Numbers fit the zoom.** They're one size on screen (14 px, a CSS
+  variable set from the view scale), and each shows only once its area
+  has room for it on screen, so small areas get their numbers as you
+  zoom in. Both are set straight on the DOM from `applyView`, as they
+  change every frame of a pinch.
+- Switching off hides the numbers and brings back the usual tin; the
+  ＋ colour sheet stays available either way. Numbers are never in the
+  export.
+
+**Sheets** (`public/pictures/<id>.numbers.json`, named by the
+catalogue's `numbers`) hold the palette and the spots in viewBox units,
+each with its room (distance to the nearest line). They're **built,
+not hand-placed**: `npm run numbers` (`scripts/numbers.mjs`) reads a
+filled reference, `art/numbers/<id>.svg` (the picture's shapes filled
+in groups, `<g data-name="marigold" fill="#FCC419">`, painted in order;
+palette numbers follow first appearance). In headless Chromium it
+rasterises the line art as Fill does, splits it into areas, puts a
+number at each area's roomiest point (a chamfer distance transform)
+and more across big or long areas (farthest-point, at least a fifth of
+the page apart, where there's 40% of the best room), and reads each
+area's colour from the reference there. Areas the reference leaves
+unfilled get no number; slivers under 1.5 units are skipped.
+
 ## 9. Undo, redo and saving
 
 ### 9.1 Undo: copy-on-write tiles
@@ -495,6 +535,8 @@ itself is kept. If that matters later, add a stroke log alongside.
     a single line: sun rays, rings, poles and antennae included. Single
     lines are only for marks (veins, faces, birds, grass)
   - no text, images or scripts in the SVG
+  - for paint by numbers, a filled reference in `art/numbers/` (8.2);
+    block shading works best drawn as its own closed areas
 - **`scripts/check-pictures.ts`** (run in CI):
   - validates the catalogue
   - renders each SVG and labels its closed regions (fill isn't in v1,
@@ -713,7 +755,8 @@ first, then the utilities, then more pictures.
    Skin tones and Greys. A mixed colour is named in words ("pale
    blue"). **Suggested palettes** added 2026-11-22 (tester request
    below). **The Line tool** on the blank page added 2026-11-28
-   (section 8.1).
+   (section 8.1). **Paint by numbers** added 2026-12-30 (section 8.2),
+   with sheets for all five pictures.
 6. **Library content:** `check-pictures`, the 5 launch plates. Started
    early on request (2026-11-19): a butterfly, a princess castle, a moon
    and stars, and a blank page ("Tabula rasa", plate 0: no number or
@@ -724,6 +767,12 @@ New versions (3.1) were handled in milestone 2, because every device
 test needs them.
 
 After v1, in rough order: more brushes (7), photo → line art (12).
+
+**More pictures (owner, 2026-12-30), after paint by numbers:** a pixel
+art section (potion bottles, mushrooms and other game-themed things), a
+fantasy section (mermaids and other novel subjects), and artwork whose
+shading is drawn as areas of its own, for blocky, cel-shaded pictures
+that suit paint by numbers.
 
 **Tester requests (2026-11-21), to choose from:**
 
@@ -864,3 +913,12 @@ From the owner, 2026-11-28:
     wall. Blank page only, in one fixed weight that matches the
     pictures. Deleting older lines, shape help (straight lines,
     circles) and saving the lines are deferred.
+
+From the owner, 2026-12-30:
+
+19. **Paint by numbers as an optional overlay.** Any picture with a
+    sheet can show numbers, switched on and off from the top bar
+    ("Paint by numbers"), with the picture's own numbered palette in
+    the tin. Brushes and Fill both work, nothing checks correctness or
+    completeness, and colouring over a number removes it. Pictures get
+    more block-shaded areas over time to suit it.
