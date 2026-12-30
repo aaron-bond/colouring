@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <!-- Paint-by-numbers reference for crystal-cluster.v1.svg: see scripts/numbers.mjs. -->
+  <g data-name="midnight" fill="#3B3F6B"><rect x="20" y="20" width="560" height="760" rx="18"/></g>
+  <g data-name="starlight" fill="#FFF3BF"><path d="M110.0,118.0 L116.2,133.8 L132.0,140.0 L116.2,146.2 L110.0,162.0 L103.8,146.2 L88.0,140.0 L103.8,133.8 Z"/><path d="M500.0,102.0 L505.0,115.0 L518.0,120.0 L505.0,125.0 L500.0,138.0 L495.0,125.0 L482.0,120.0 L495.0,115.0 Z"/><path d="M150.0,288.0 L153.4,296.6 L162.0,300.0 L153.4,303.4 L150.0,312.0 L146.6,303.4 L138.0,300.0 L146.6,296.6 Z"/><path d="M530.0,286.0 L533.9,296.1 L544.0,300.0 L533.9,303.9 L530.0,314.0 L526.1,303.9 L516.0,300.0 L526.1,296.1 Z"/><path d="M90.0,440.0 L92.8,447.2 L100.0,450.0 L92.8,452.8 L90.0,460.0 L87.2,452.8 L80.0,450.0 L87.2,447.2 Z"/><path d="M240.0,100.0 L242.8,107.2 L250.0,110.0 L242.8,112.8 L240.0,120.0 L237.2,112.8 L230.0,110.0 L237.2,107.2 Z"/></g>
+  <g data-name="ice" fill="#E3FAFC"><path d="M193.2,734.2 L62.4,540.2 L99.3,503.4 L235.7,705.6 Z"/></g>
+  <g data-name="aqua" fill="#66D9E8"><path d="M235.7,705.6 L99.3,503.4 L115.4,504.4 L246.3,698.4 Z"/></g>
+  <g data-name="aqua" fill="#66D9E8"><path d="M62.4,540.2 L56.8,464.4 L99.3,503.4 Z"/></g>
+  <g data-name="deep aqua" fill="#1098AD"><path d="M99.3,503.4 L56.8,464.4 L115.4,504.4 Z"/></g>
+  <g data-name="lilac" fill="#E5DBFF"><path d="M233.0,715.8 L172.7,405.6 L226.2,382.3 L288.9,704.9 Z"/></g>
+  <g data-name="amethyst" fill="#9775FA"><path d="M288.9,704.9 L226.2,382.3 L247.3,391.1 L307.6,701.3 Z"/></g>
+  <g data-name="amethyst" fill="#9775FA"><path d="M172.7,405.6 L199.5,314.8 L226.2,382.3 Z"/></g>
+  <g data-name="deep amethyst" fill="#6741D9"><path d="M226.2,382.3 L199.5,314.8 L247.3,391.1 Z"/></g>
+  <g data-name="lilac" fill="#E5DBFF"><path d="M298.6,704.3 L344.1,333.1 L370.9,321.9 L323.6,707.4 Z"/></g>
+  <g data-name="amethyst" fill="#9775FA"><path d="M323.6,707.4 L370.9,321.9 L427.5,343.3 L381.9,714.5 Z"/></g>
+  <g data-name="amethyst" fill="#9775FA"><path d="M344.1,333.1 L392.5,242.3 L370.9,321.9 Z"/></g>
+  <g data-name="deep amethyst" fill="#6741D9"><path d="M370.9,321.9 L392.5,242.3 L427.5,343.3 Z"/></g>
+  <g data-name="ice" fill="#E3FAFC"><path d="M369.7,701.1 L498.4,486.8 L518.4,486.5 L384.2,709.8 Z"/></g>
+  <g data-name="aqua" fill="#66D9E8"><path d="M384.2,709.8 L518.4,486.5 L556.7,521.8 L427.9,736.1 Z"/></g>
+  <g data-name="aqua" fill="#66D9E8"><path d="M498.4,486.8 L559.2,441.7 L518.4,486.5 Z"/></g>
+  <g data-name="deep aqua" fill="#1098AD"><path d="M518.4,486.5 L559.2,441.7 L556.7,521.8 Z"/></g>
+  <g data-name="stone" fill="#ADB5BD"><path d="M100,690 L140,610 L215,585 L230,660 Z"/><path d="M215,585 L300,600 L230,660 Z"/><path d="M300,600 L385,580 L380,665 Z"/><path d="M100,690 L230,660 L200,780 L110,780 Z"/></g>
+  <g data-name="slate" fill="#5C636A"><path d="M385,580 L465,605 L380,665 Z"/><path d="M465,605 L505,690 L380,665 Z"/><path d="M230,660 L300,600 L380,665 L400,780 L200,780 Z"/><path d="M380,665 L505,690 L490,780 L400,780 Z"/></g>
+</svg>

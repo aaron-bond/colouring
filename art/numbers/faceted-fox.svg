@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <!-- Paint-by-numbers reference for faceted-fox.v1.svg: see scripts/numbers.mjs. -->
+  <g data-name="mint" fill="#C3FAE8"><rect x="20" y="20" width="560" height="560" rx="18"/></g>
+  <g data-name="apricot" fill="#FFA94D"><path d="M300,150 L372,178 L368,290 Z"/><path d="M300,150 L228,178 L232,290 Z"/><path d="M400,214 L425,330 L368,290 Z"/><path d="M200,214 L175,330 L232,290 Z"/><path d="M368,290 L425,330 L340,402 Z"/><path d="M232,290 L175,330 L260,402 Z"/></g>
+  <g data-name="flame" fill="#FD7E14"><path d="M300,150 L368,290 L300,305 Z"/><path d="M300,150 L232,290 L300,305 Z"/><path d="M372,178 L400,214 L368,290 Z"/><path d="M228,178 L200,214 L232,290 Z"/><path d="M478,252 L510,335 L425,330 Z"/><path d="M122,252 L90,335 L175,330 Z"/></g>
+  <g data-name="rust" fill="#D9480F"><path d="M455,72 L478,252 L400,214 Z"/><path d="M145,72 L122,252 L200,214 Z"/><path d="M400,214 L478,252 L425,330 Z"/><path d="M200,214 L122,252 L175,330 Z"/></g>
+  <g data-name="cream" fill="#FFF4E6"><path d="M425,330 L440,425 L340,402 Z"/><path d="M175,330 L160,425 L260,402 Z"/><path d="M368,290 L340,402 L300,305 Z"/><path d="M232,290 L260,402 L300,305 Z"/><path d="M300,305 L340,402 L326,432 Z"/><path d="M300,305 L260,402 L274,432 Z"/><path d="M300,305 L326,432 L274,432 Z"/></g>
+  <g data-name="shadow" fill="#E3D5C3"><path d="M425,330 L510,335 L440,425 Z"/><path d="M175,330 L90,335 L160,425 Z"/><path d="M340,402 L440,425 L300,478 Z"/><path d="M260,402 L160,425 L300,478 Z"/><path d="M340,402 L300,478 L326,432 Z"/><path d="M260,402 L300,478 L274,432 Z"/></g>
+  <g data-name="bark" fill="#5C3D2E"><path d="M372,178 L455,72 L400,214 Z"/><path d="M228,178 L145,72 L200,214 Z"/><path d="M274,432 L326,432 L300,478 Z"/><path d="M374,312 L410,326 L380,334 Z"/><path d="M226,312 L190,326 L220,334 Z"/></g>
+</svg>

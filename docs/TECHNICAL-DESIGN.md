@@ -537,6 +537,17 @@ itself is kept. If that matters later, add a stroke log alongside.
   - no text, images or scripts in the SVG
   - for paint by numbers, a filled reference in `art/numbers/` (8.2);
     block shading works best drawn as its own closed areas
+- **Pixel art** is generated, not drawn: `npm run pixel-art`
+  (`scripts/pixel-art.mjs`) turns a sprite, `art/pixel/<id>.json` (rows
+  of characters and a named-colour legend), into its line art and its
+  paint-by-numbers reference together. A dark line runs wherever
+  neighbouring pixels differ, so a patch of one colour is one area for
+  Fill; a faint grid inside the sprite (16% opacity, under the wall
+  threshold) gives the pixel look without walls. Edit the sprite, not
+  the SVG.
+- **Sections** (index tabs, `CATEGORIES` in `core/field-guide.ts`):
+  Animals, Plants, Mandalas, Patterns, Places, Pixel art and Fantasy.
+  The tabs shrink to share the book's edge when there are many.
 - **`scripts/check-pictures.ts`** (run in CI):
   - validates the catalogue
   - renders each SVG and labels its closed regions (fill isn't in v1,
@@ -768,11 +779,13 @@ test needs them.
 
 After v1, in rough order: more brushes (7), photo → line art (12).
 
-**More pictures (owner, 2026-12-30), after paint by numbers:** a pixel
-art section (potion bottles, mushrooms and other game-themed things), a
-fantasy section (mermaids and other novel subjects), and artwork whose
-shading is drawn as areas of its own, for blocky, cel-shaded pictures
-that suit paint by numbers.
+**More pictures (owner, 2026-12-30), after paint by numbers.** *Added
+2026-12-30*, all with paint-by-numbers sheets: a **Pixel art** section
+(potion bottle, toadstools, treasure chest: 16×16 sprites), a
+**Fantasy** section (a mermaid on a rock under the moon, seen from
+behind; a toadstool house; a crystal cluster), and cel-shaded artwork
+whose shading is drawn as areas of its own (the three fantasy plates,
+and a faceted low-poly fox in Animals). Plates VI to XII.
 
 **Tester requests (2026-11-21), to choose from:**
 

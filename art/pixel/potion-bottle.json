@@ -1,0 +1,31 @@
+{
+  "legend": {
+    ".": ["lavender", "#E5DBFF"],
+    "k": ["plum ink", "#3B2F4A"],
+    "c": ["cork", "#D9A066"],
+    "C": ["cork shade", "#A86B3C"],
+    "g": ["glass", "#C5F6FA"],
+    "w": ["gleam", "#FFFFFF"],
+    "p": ["magenta", "#E64980"],
+    "l": ["pink", "#FAA2C1"],
+    "P": ["wine", "#A61E4D"]
+  },
+  "rows": [
+    "................",
+    "......kkkk......",
+    ".....kcccck.....",
+    ".....kcCCck.....",
+    "......kkkk......",
+    "......kwgk......",
+    "......kwgk......",
+    "....kkkggkkk....",
+    "...kwwggggggk...",
+    "..kwgpppppppgk..",
+    "..kwppllpppppk..",
+    "..kpplwlppppPk..",
+    "..kppplppppPPk..",
+    "...kppppppPPk...",
+    "....kkPPPPkk....",
+    "......kkkk......"
+  ]
+}

@@ -19,6 +19,8 @@ export const CATEGORIES: Category[] = [
   { id: 'mandalas', label: 'Mandalas', tab: '#6CC57C', wash: '#845EF7' },
   { id: 'patterns', label: 'Patterns', tab: '#5BB8F0', wash: '#339AF0' },
   { id: 'places', label: 'Places', tab: '#B79BF7', wash: '#F06595' },
+  { id: 'pixel', label: 'Pixel art', tab: '#F783AC', wash: '#5C7CFA' },
+  { id: 'fantasy', label: 'Fantasy', tab: '#63E6BE', wash: '#BE4BDB' },
 ];
 
 export function categoryOf(id: string): Category | undefined {

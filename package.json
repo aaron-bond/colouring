@@ -10,7 +10,8 @@
     "test": "ng test",
     "test:ci": "ng test --watch=false",
     "e2e": "playwright test",
-    "numbers": "node scripts/numbers.mjs"
+    "numbers": "node scripts/numbers.mjs",
+    "pixel-art": "node scripts/pixel-art.mjs"
   },
   "private": true,
   "packageManager": "npm@11.16.0",

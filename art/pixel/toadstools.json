@@ -1,0 +1,33 @@
+{
+  "legend": {
+    ".": ["sky", "#D0EBFF"],
+    "k": ["plum ink", "#3B2F4A"],
+    "t": ["teal", "#38D9A9"],
+    "T": ["deep teal", "#0CA678"],
+    "d": ["cream", "#FFF3BF"],
+    "s": ["stem", "#FFE8CC"],
+    "S": ["stem shade", "#E8C39E"],
+    "u": ["violet", "#B197FC"],
+    "U": ["deep violet", "#7950F2"],
+    "g": ["grass", "#69DB7C"],
+    "G": ["deep grass", "#37B24D"]
+  },
+  "rows": [
+    "................",
+    "....kkkkkk......",
+    "..kkttddttkk....",
+    ".kttdddtttttk...",
+    ".ktttdtttddtk...",
+    "kttttttttddttk..",
+    "kTttttttttttTk..",
+    "kTTTTTTTTTTTTk..",
+    ".kkkkkkkkkkkk...",
+    "....ksssSk......",
+    "....ksssSk..kkk.",
+    "....ksssSk.kuuuk",
+    "....ksssSk.kUUUk",
+    "....ksssSk..kSk.",
+    "gggggggggggggggg",
+    "GGGGGGGGGGGGGGGG"
+  ]
+}

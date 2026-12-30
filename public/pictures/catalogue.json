@@ -70,6 +70,90 @@
       "svg": "pictures/moon-and-stars.v1.svg",
       "numbers": "pictures/moon-and-stars.numbers.json",
       "docLongSide": 2048
+    },
+    {
+      "id": "potion-bottle",
+      "version": 1,
+      "title": "Potion bottle",
+      "latinName": "Ampulla magica",
+      "plate": 6,
+      "category": "pixel",
+      "difficulty": 1,
+      "svg": "pictures/potion-bottle.v1.svg",
+      "numbers": "pictures/potion-bottle.numbers.json",
+      "docLongSide": 2048
+    },
+    {
+      "id": "toadstools",
+      "version": 1,
+      "title": "Toadstools",
+      "latinName": "Fungus pixellatus",
+      "plate": 7,
+      "category": "pixel",
+      "difficulty": 1,
+      "svg": "pictures/toadstools.v1.svg",
+      "numbers": "pictures/toadstools.numbers.json",
+      "docLongSide": 2048
+    },
+    {
+      "id": "treasure-chest",
+      "version": 1,
+      "title": "Treasure chest",
+      "latinName": "Arca thesauri",
+      "plate": 8,
+      "category": "pixel",
+      "difficulty": 1,
+      "svg": "pictures/treasure-chest.v1.svg",
+      "numbers": "pictures/treasure-chest.numbers.json",
+      "docLongSide": 2048
+    },
+    {
+      "id": "faceted-fox",
+      "version": 1,
+      "title": "Faceted fox",
+      "latinName": "Vulpes facetata",
+      "plate": 9,
+      "category": "animals",
+      "difficulty": 2,
+      "svg": "pictures/faceted-fox.v1.svg",
+      "numbers": "pictures/faceted-fox.numbers.json",
+      "docLongSide": 2048
+    },
+    {
+      "id": "mermaid",
+      "version": 1,
+      "title": "Mermaid",
+      "latinName": "Sirena lunaris",
+      "plate": 10,
+      "category": "fantasy",
+      "difficulty": 3,
+      "svg": "pictures/mermaid.v1.svg",
+      "numbers": "pictures/mermaid.numbers.json",
+      "docLongSide": 2048
+    },
+    {
+      "id": "toadstool-house",
+      "version": 1,
+      "title": "Toadstool house",
+      "latinName": "Domus fungorum",
+      "plate": 11,
+      "category": "fantasy",
+      "difficulty": 2,
+      "svg": "pictures/toadstool-house.v1.svg",
+      "numbers": "pictures/toadstool-house.numbers.json",
+      "docLongSide": 2048
+    },
+    {
+      "id": "crystal-cluster",
+      "version": 1,
+      "title": "Crystal cluster",
+      "latinName": "Crystallus draconis",
+      "plate": 12,
+      "category": "fantasy",
+      "difficulty": 2,
+      "svg": "pictures/crystal-cluster.v1.svg",
+      "numbers": "pictures/crystal-cluster.numbers.json",
+      "docLongSide": 2048
     }
   ]
 }

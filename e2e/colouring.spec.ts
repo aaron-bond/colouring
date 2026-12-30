@@ -111,6 +111,13 @@ test('every picture in the catalogue opens at its document size', async ({ page 
     'princess-castle': [1536, 2048],
     'moon-and-stars': [2048, 1536],
     blank: [2048, 1536],
+    'potion-bottle': [2048, 2048],
+    toadstools: [2048, 2048],
+    'treasure-chest': [2048, 2048],
+    'faceted-fox': [2048, 2048],
+    mermaid: [1536, 2048],
+    'toadstool-house': [1536, 2048],
+    'crystal-cluster': [1536, 2048],
   };
   for (const [id, size] of Object.entries(expected)) {
     // Tap the plate in the library, as in the app: going straight from

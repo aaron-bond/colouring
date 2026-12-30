@@ -270,10 +270,13 @@ const TITLE_COLOURS = ['#D6336C', '#F08C00', '#2F9E44', '#1C7ED6', '#7048E8'];
       font-size: 22px;
       color: var(--ink-soft);
     }
+    /* The tabs share the book's edge: full size when there's room, shorter
+       when there are many sections. */
     .tabs {
       position: absolute;
       left: 100%;
       top: 40px;
+      bottom: 40px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -282,8 +285,10 @@ const TITLE_COLOURS = ['#D6336C', '#F08C00', '#2F9E44', '#1C7ED6', '#7048E8'];
       display: flex;
       align-items: center;
       justify-content: center;
+      flex: 0 1 104px;
+      min-height: 0;
+      overflow: hidden;
       width: 50px;
-      height: 104px;
       padding-left: 2px;
       box-sizing: border-box;
       border-radius: 0 12px 12px 0;

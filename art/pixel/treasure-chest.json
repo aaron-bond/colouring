@@ -1,0 +1,31 @@
+{
+  "legend": {
+    ".": ["lilac mist", "#F3F0FF"],
+    "k": ["plum ink", "#3B2F4A"],
+    "w": ["oak", "#C47A3C"],
+    "W": ["walnut", "#8A4B22"],
+    "b": ["gold", "#FCC419"],
+    "B": ["brass", "#E67700"],
+    "L": ["steel", "#ADB5BD"],
+    "r": ["ruby", "#F03E3E"],
+    "c": ["coin", "#FFD43B"]
+  },
+  "rows": [
+    "................",
+    "................",
+    "................",
+    "...kkkkkkkkkk...",
+    "..kwwbwrrwbwwk..",
+    ".kwwwbwwwwbwwwk.",
+    ".kWWWbWWWWbWWWk.",
+    ".kkkkkkLLkkkkkk.",
+    ".kwwwbwLLwbwwwk.",
+    ".kwwwbwkkwbwwwk.",
+    ".kwwwbwwwwbwwwk.",
+    ".kWWWbWWWWbWWWk.",
+    ".kWWWBWWWWBWWWk.",
+    ".kkkkkkkkkkkkkk.",
+    "................",
+    "................"
+  ]
+}
