@@ -1,4 +1,4 @@
-import { ERASER, PAINT, PENCIL, StrokePlanner, dabAlpha, dabRadius, strokeOpacity } from './brush';
+import { ERASER, FIXED_PRESSURE, MARKER, PAINT, PENCIL, StrokePlanner, dabAlpha, dabRadius, strokeOpacity } from './brush';
 
 describe('pencil pressure response', () => {
   it('grows in size and opacity with pressure', () => {
@@ -73,5 +73,13 @@ describe('paint', () => {
   it('is wider than the pencil, and pressure still changes its width', () => {
     expect(dabRadius(PAINT, 10, 0.6)).toBeGreaterThan(dabRadius(PENCIL, 10, 0.6) * 2);
     expect(dabRadius(PAINT, 10, 0.2)).toBeLessThan(dabRadius(PAINT, 10, 0.9));
+  });
+
+  it('the marker is solid in one stroke, with or without pressure', () => {
+    expect(MARKER.strokeAlpha).toBe(1);
+    expect(strokeOpacity(MARKER, 0.05)).toBe(1);
+    expect(strokeOpacity(MARKER, FIXED_PRESSURE)).toBe(1);
+    // Pressure only nudges its width.
+    expect(dabRadius(MARKER, 10, 0.05) / dabRadius(MARKER, 10, 1)).toBeGreaterThan(0.7);
   });
 });

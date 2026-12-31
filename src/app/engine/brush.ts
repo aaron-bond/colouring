@@ -4,7 +4,7 @@
 
 import { Point } from './viewport';
 
-export type BrushId = 'pencil' | 'paint' | 'eraser';
+export type BrushId = 'pencil' | 'marker' | 'paint' | 'eraser';
 
 export interface BrushSpec {
   id: BrushId;
@@ -61,6 +61,24 @@ export const PAINT: BrushSpec = {
   softness: 0.45,
 };
 
+// A felt-tip marker: solid colour in one stroke, with or without
+// pressure, so a pen without pressure (or a finger) needn't go over a spot
+// again and again. The stroke is laid down whole, so it never darkens
+// where it overlaps itself, and it covers what's under it. Pressure sets
+// its width a little.
+export const MARKER: BrushSpec = {
+  id: 'marker',
+  erases: false,
+  spacing: 0.15,
+  sizeMin: 0.75,
+  opacityMin: 1,
+  opacityMax: 1,
+  gamma: 1,
+  sizeScale: 1.5,
+  strokeAlpha: 1,
+  softness: 0.15,
+};
+
 export const ERASER: BrushSpec = {
   id: 'eraser',
   erases: true,
@@ -72,7 +90,7 @@ export const ERASER: BrushSpec = {
   sizeScale: 2,
 };
 
-export const BRUSHES: Record<BrushId, BrushSpec> = { pencil: PENCIL, paint: PAINT, eraser: ERASER };
+export const BRUSHES: Record<BrushId, BrushSpec> = { pencil: PENCIL, marker: MARKER, paint: PAINT, eraser: ERASER };
 
 // Brush diameters as fractions of the document's long side, so the 5
 // presets feel the same at every document size.

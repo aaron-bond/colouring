@@ -47,7 +47,7 @@ dot-to-dot.
 | Zoom/pan | **CSS transform** on document-sized layers | Redrawing a viewport canvas every frame | Viewport renderer, if the spike shows CSS scaling isn't good enough |
 | Line art on screen | **The SVG itself**, overlaid | Rasterised line art | None needed |
 | Fill | **Live scanline flood fill** over a wall mask of our own clean SVGs, on the main thread; fills go behind the pencil | Precomputed region labels in a worker; tolerance and gap closing | Move it to a worker, or precompute labels, if fills feel slow on the device (section 8) |
-| Brushes | **Pencil and Paint** (+ Eraser and Fill) | Crayon, Marker, Paint | Add brushes one at a time; the brush spec (7) is built to take more |
+| Brushes | **Pencil, Marker and Paint** (+ Eraser and Fill) | Crayon, watercolour | Add brushes one at a time; the brush spec (7) is built to take more |
 
 ## 3. App structure
 
@@ -293,11 +293,21 @@ by brush size, and a "dab" is drawn at each step onto the wet layer.
 | Brush | Dab | Opacity | Pressure → |
 | --- | --- | --- | --- |
 | Pencil | small, grainy | 0.85 | size + opacity |
+| Marker | round, firm edge, 1.5× the size | 1 for the whole stroke | size (a little) |
 | Paint | wide, soft-edged | 0.55 for the whole stroke | size |
 | Eraser | round, `destination-out` | n/a | size |
 
-Later, one at a time: Crayon (round, heavy grain, opaque), Marker
-(soft, 0.6 for the whole stroke), Paint (watercolour). A brush is a
+Later, one at a time: Crayon (round, heavy grain, opaque), Paint
+(watercolour).
+
+**Marker** (added 2026-12-31): solid colour in one stroke. Without
+pressure (a pen that doesn't report it, or a finger at
+`FIXED_PRESSURE`), one pass of the Pencil is about 0.5 opacity and of
+Paint 0.55, so solid colour meant going over a spot again and again. A
+brush that is always solid was chosen over an opacity control: "marker
+is bold, pencil is light" needs no explaining, and a slider left low is
+a silent "why is my colour so faint?" next time. On phones (≤ 480 px)
+the tool roll wraps, tools above sizes, so seven tools fit. A brush is a
 plain data spec (dab shape, grain, opacity, pressure curves, spacing),
 so adding one is mostly data plus tuning.
 
@@ -759,7 +769,7 @@ first, then the utilities, then more pictures.
    progress"; Finished becomes its own route with the stamp.
 5. **Colour and tools:** the mixer, more palettes, recent colours; more
    brushes one at a time. **Paint** added 2026-11-21 (section 7), the
-   base for watercolour. Started 2026-11-20 on request: **tap-to-fill**
+   base for watercolour; **Marker** 2026-12-31. Started 2026-11-20 on request: **tap-to-fill**
    (section 8) and **the colour sheet**: the ＋ on the paint tin opens
    a mixer (shade square and hue strip), the 8 most recent colours used
    that aren't in the tin (kept on the device), and Pastels, Earth,

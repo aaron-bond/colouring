@@ -5,7 +5,7 @@ import { CatalogueService, Picture, documentSize } from '../core/catalogue.servi
 import { flatten } from '../core/export';
 import { DEFAULT_PAINT, PAINTS, Paint, inTin, plateLabel } from '../core/field-guide';
 import { lineArtWalls } from '../core/line-art';
-import { BrushId, ERASER, FIXED_PRESSURE, PAINT, PENCIL, SIZE_FRACTIONS } from '../engine/brush';
+import { BrushId, ERASER, FIXED_PRESSURE, MARKER, PAINT, PENCIL, SIZE_FRACTIONS } from '../engine/brush';
 import { withRecent } from '../engine/colour';
 import { Diagnostics, megabytes } from '../engine/diagnostics';
 import { ColourDocument } from '../engine/document';
@@ -357,7 +357,13 @@ export class Colouring {
           }
           this.smoother = this.smoothing() ? new PointSmoother() : null;
           const brush =
-            tool === 'eraser' ? ERASER : tool === 'paint' ? { ...PAINT, ...this.paintTuning() } : { ...PENCIL, ...this.tuning() };
+            tool === 'eraser'
+              ? ERASER
+              : tool === 'marker'
+                ? MARKER
+                : tool === 'paint'
+                  ? { ...PAINT, ...this.paintTuning() }
+                  : { ...PENCIL, ...this.tuning() };
           const pressure = this.pressureOf(s);
           doc.beginStroke(brush, this.paint().hex, this.sizeIndex(), this.toDocPoint(s), pressure);
           this.diagnostics.strokeStart(s.kind, tool, pressure);

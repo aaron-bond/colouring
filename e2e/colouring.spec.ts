@@ -332,6 +332,15 @@ test.describe('the paint brush', () => {
     await page.getByRole('button', { name: 'Undo' }).click();
     expect(await maxAlpha(page)).toBe(one);
   });
+
+  test('the marker lays solid colour in one stroke, even from a finger', async ({ page }) => {
+    await open(page, 'blank');
+    await page.getByRole('button', { name: 'Marker' }).click();
+    const [cx, cy] = await pageCentre(page);
+    await stroke(page, 'touch', 1, [cx - 100, cy], [cx + 100, cy]);
+    expect(await maxAlpha(page)).toBe(255);
+    await expect(page.locator('canvas.wet')).not.toHaveAttribute('style', /opacity/);
+  });
 });
 
 test.describe('tap-to-fill', () => {
