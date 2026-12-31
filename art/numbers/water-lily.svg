@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <!-- Paint-by-numbers reference for water-lily.v1.svg: see scripts/numbers.mjs. -->
+  <defs><clipPath id="frame"><rect x="20" y="20" width="560" height="560" rx="18"/></clipPath></defs>
+  <g clip-path="url(#frame)">
+    <g data-name="pool" fill="#99E9F2"><rect width="600" height="600"/></g>
+    <g data-name="lagoon" fill="#3BC9DB"><path d="M20,215 C120,200 200,230 300,215 C400,200 480,230 580,215 L580,600 L20,600 Z"/></g>
+    <g data-name="deep" fill="#1098AD"><path d="M20,400 C120,385 200,415 300,400 C400,385 480,415 580,400 L580,600 L20,600 Z"/></g>
+    <g data-name="cattail" fill="#8B5A2B"><ellipse cx="58" cy="92" rx="8" ry="22"/></g>
+    <g data-name="reed" fill="#94D82D"><path d="M64.0,212.0 C62.5,187.8 49.7,160.6 32.0,144.0 C33.5,168.2 46.3,195.4 64.0,212.0 Z"/></g>
+    <g data-name="cattail" fill="#8B5A2B"><ellipse cx="99" cy="70" rx="8" ry="22"/></g>
+    <g data-name="reed" fill="#94D82D"><path d="M98.0,212.0 C101.4,183.2 94.2,147.2 80.0,122.0 C76.6,150.8 83.8,186.8 98.0,212.0 Z"/></g>
+    <g data-name="cattail" fill="#8B5A2B"><ellipse cx="134" cy="110" rx="8" ry="22"/></g>
+    <g data-name="reed" fill="#94D82D"><path d="M130.0,212.0 C135.2,194.9 130.4,174.9 118.0,162.0 C112.8,179.1 117.6,199.1 130.0,212.0 Z"/></g>
+    <g data-name="cattail" fill="#8B5A2B"><ellipse cx="495" cy="100" rx="8" ry="22"/></g>
+    <g data-name="reed" fill="#94D82D"><path d="M502.0,212.0 C499.6,189.6 486.0,165.6 468.0,152.0 C470.4,174.4 484.0,198.4 502.0,212.0 Z"/></g>
+    <g data-name="cattail" fill="#8B5A2B"><ellipse cx="540" cy="76" rx="8" ry="22"/></g>
+    <g data-name="reed" fill="#94D82D"><path d="M538.0,212.0 C542.0,185.1 535.6,151.5 522.0,128.0 C518.0,154.9 524.4,188.5 538.0,212.0 Z"/></g>
+    <g data-name="pad shade" fill="#37B24D"><path d="M470.0,300.0 L466.9,330.0 A90,30 0 0 1 396.3,282.8 Z"/></g>
+    <g data-name="lily pad" fill="#8CE99A"><path d="M470.0,300.0 L396.3,282.8 A90,30 0 1 1 500.8,328.2 Z"/></g>
+    <g data-name="pad shade" fill="#37B24D"><path d="M130.0,500.0 L140.5,533.8 A100,34 0 0 1 39.4,485.6 Z"/></g>
+    <g data-name="lily pad" fill="#8CE99A"><path d="M130.0,500.0 L39.4,485.6 A100,34 0 1 1 176.9,530.0 Z"/></g>
+    <g data-name="pad shade" fill="#37B24D"><path d="M300.0,400.0 L318.3,461.7 A175,62 0 0 1 141.4,373.8 Z"/></g>
+    <g data-name="lily pad" fill="#8CE99A"><path d="M300.0,400.0 L141.4,373.8 A175,62 0 1 1 382.2,454.7 Z"/></g>
+    <g data-name="rose" fill="#F783AC"><g transform="translate(300.0 392.0) rotate(-58.0)"><path d="M0,0 C-40,-49.5 -40,-118.8 0,-165 Z"/></g></g>
+    <g data-name="magenta" fill="#D6336C"><g transform="translate(300.0 392.0) rotate(-58.0)"><path d="M0,0 C40,-49.5 40,-118.8 0,-165 Z"/></g></g>
+    <g data-name="rose" fill="#F783AC"><g transform="translate(300.0 392.0) rotate(-20.0)"><path d="M0,0 C-40,-49.5 -40,-118.8 0,-165 Z"/></g></g>
+    <g data-name="magenta" fill="#D6336C"><g transform="translate(300.0 392.0) rotate(-20.0)"><path d="M0,0 C40,-49.5 40,-118.8 0,-165 Z"/></g></g>
+    <g data-name="rose" fill="#F783AC"><g transform="translate(300.0 392.0) rotate(20.0)"><path d="M0,0 C-40,-49.5 -40,-118.8 0,-165 Z"/></g></g>
+    <g data-name="magenta" fill="#D6336C"><g transform="translate(300.0 392.0) rotate(20.0)"><path d="M0,0 C40,-49.5 40,-118.8 0,-165 Z"/></g></g>
+    <g data-name="rose" fill="#F783AC"><g transform="translate(300.0 392.0) rotate(58.0)"><path d="M0,0 C-40,-49.5 -40,-118.8 0,-165 Z"/></g></g>
+    <g data-name="magenta" fill="#D6336C"><g transform="translate(300.0 392.0) rotate(58.0)"><path d="M0,0 C40,-49.5 40,-118.8 0,-165 Z"/></g></g>
+    <g data-name="blush" fill="#FFDEEB"><g transform="translate(300.0 392.0) rotate(-38.0)"><path d="M0,0 C-42,-42.0 -42,-100.8 0,-140 Z"/></g></g>
+    <g data-name="rose" fill="#F783AC"><g transform="translate(300.0 392.0) rotate(-38.0)"><path d="M0,0 C42,-42.0 42,-100.8 0,-140 Z"/></g></g>
+    <g data-name="blush" fill="#FFDEEB"><g transform="translate(300.0 392.0) rotate(0.0)"><path d="M0,0 C-42,-42.0 -42,-100.8 0,-140 Z"/></g></g>
+    <g data-name="rose" fill="#F783AC"><g transform="translate(300.0 392.0) rotate(0.0)"><path d="M0,0 C42,-42.0 42,-100.8 0,-140 Z"/></g></g>
+    <g data-name="blush" fill="#FFDEEB"><g transform="translate(300.0 392.0) rotate(38.0)"><path d="M0,0 C-42,-42.0 -42,-100.8 0,-140 Z"/></g></g>
+    <g data-name="rose" fill="#F783AC"><g transform="translate(300.0 392.0) rotate(38.0)"><path d="M0,0 C42,-42.0 42,-100.8 0,-140 Z"/></g></g>
+    <g data-name="blush" fill="#FFDEEB"><g transform="translate(300.0 392.0) rotate(-78.0)"><path d="M0,0 C-44,-36.0 -44,-86.4 0,-120 Z"/></g></g>
+    <g data-name="rose" fill="#F783AC"><g transform="translate(300.0 392.0) rotate(-78.0)"><path d="M0,0 C44,-36.0 44,-86.4 0,-120 Z"/></g></g>
+    <g data-name="blush" fill="#FFDEEB"><g transform="translate(300.0 392.0) rotate(78.0)"><path d="M0,0 C-44,-36.0 -44,-86.4 0,-120 Z"/></g></g>
+    <g data-name="rose" fill="#F783AC"><g transform="translate(300.0 392.0) rotate(78.0)"><path d="M0,0 C44,-36.0 44,-86.4 0,-120 Z"/></g></g>
+  </g>
+</svg>

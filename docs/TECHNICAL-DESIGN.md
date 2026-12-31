@@ -797,6 +797,12 @@ behind; a toadstool house; a crystal cluster), and cel-shaded artwork
 whose shading is drawn as areas of its own (the three fantasy plates,
 and a faceted low-poly fox in Animals). Plates VI to XII.
 
+**Flowers (owner, 2026-12-31).** *Added 2026-12-31*, cel-shaded with
+paint-by-numbers sheets: in Plants, a sunflower (every petal split into
+lit and shaded halves), a water lily on its pads among reeds, a jar of
+daisies, a tulip and lavender, and a cactus in bloom; in Pixel art, a
+flower pot. Plates XIII to XVII.
+
 **Tester requests (2026-11-21), to choose from:**
 
 - **More tools, at the very least a watercolour Paint brush.** Already

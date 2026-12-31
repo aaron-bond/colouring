@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <!-- Paint-by-numbers reference for cactus-flower.v1.svg: see scripts/numbers.mjs. -->
+  <defs><clipPath id="frame"><rect x="20" y="20" width="560" height="760" rx="18"/></clipPath><clipPath id="arml"><path d="M262,470 H205 A25,25 0 0 1 180,445 V382 A25,25 0 0 1 230,382 V420 H262 Z"/></clipPath><clipPath id="armr"><path d="M338,430 H395 A25,25 0 0 0 420,405 V342 A25,25 0 0 0 370,342 V380 H338 Z"/></clipPath><clipPath id="body"><path d="M250,600 V310 A50,50 0 0 1 350,310 V600 Z"/></clipPath></defs>
+  <g clip-path="url(#frame)">
+    <g data-name="cream" fill="#FFF4E6"><rect width="600" height="800"/></g>
+    <g data-name="peach" fill="#FFD8A8"><rect y="520" width="600" height="280"/></g>
+    <g data-name="shelf" fill="#E8B07E"><rect y="728" width="600" height="72"/></g>
+    <g data-name="shelf edge" fill="#B5652B"><rect y="756" width="600" height="44"/></g>
+    <g data-name="cactus" fill="#8CE99A"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><path d="M262,470 H205 A25,25 0 0 1 180,445 V382 A25,25 0 0 1 230,382 V420 H262 Z"/></g></g>
+    <g data-name="cactus shade" fill="#40C057"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><g clip-path="url(#arml)"><rect x="213" y="300" width="60" height="200"/></g></g></g>
+    <g data-name="cactus" fill="#8CE99A"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><path d="M338,430 H395 A25,25 0 0 0 420,405 V342 A25,25 0 0 0 370,342 V380 H338 Z"/></g></g>
+    <g data-name="cactus shade" fill="#40C057"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><g clip-path="url(#armr)"><rect x="405" y="300" width="40" height="200"/></g></g></g>
+    <g data-name="cactus" fill="#8CE99A"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><path d="M250,600 V310 A50,50 0 0 1 350,310 V600 Z"/></g></g>
+    <g data-name="cactus shade" fill="#40C057"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><g clip-path="url(#body)"><rect x="322" y="240" width="40" height="380"/></g></g></g>
+    <g data-name="terracotta" fill="#F08C5A"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><path d="M226,600 H374 L356,728 H244 Z"/></g></g>
+    <g data-name="clay" fill="#C2552B"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><path d="M342,600 H374 L356,728 H330 Z"/></g></g>
+    <g data-name="terracotta" fill="#F08C5A"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><rect x="208" y="560" width="184" height="44" rx="6"/></g></g>
+    <g data-name="clay" fill="#C2552B"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><rect x="352" y="560" width="40" height="44"/></g></g>
+    <g data-name="pink" fill="#F783AC"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><g transform="translate(300.0 262.0) rotate(0.0)"><ellipse cx="0" cy="-25.7" rx="14.9" ry="18.9"/></g><g transform="translate(300.0 262.0) rotate(72.0)"><ellipse cx="0" cy="-25.7" rx="14.9" ry="18.9"/></g><g transform="translate(300.0 262.0) rotate(144.0)"><ellipse cx="0" cy="-25.7" rx="14.9" ry="18.9"/></g><g transform="translate(300.0 262.0) rotate(216.0)"><ellipse cx="0" cy="-25.7" rx="14.9" ry="18.9"/></g><g transform="translate(300.0 262.0) rotate(288.0)"><ellipse cx="0" cy="-25.7" rx="14.9" ry="18.9"/></g></g></g>
+    <g data-name="lemon" fill="#FFD43B"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><circle cx="300" cy="262" r="10.8"/></g></g>
+    <g data-name="coral" fill="#FF8787"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><g transform="translate(205.0 354.0) rotate(0.0)"><ellipse cx="0" cy="-19.0" rx="11.0" ry="14.0"/></g><g transform="translate(205.0 354.0) rotate(72.0)"><ellipse cx="0" cy="-19.0" rx="11.0" ry="14.0"/></g><g transform="translate(205.0 354.0) rotate(144.0)"><ellipse cx="0" cy="-19.0" rx="11.0" ry="14.0"/></g><g transform="translate(205.0 354.0) rotate(216.0)"><ellipse cx="0" cy="-19.0" rx="11.0" ry="14.0"/></g><g transform="translate(205.0 354.0) rotate(288.0)"><ellipse cx="0" cy="-19.0" rx="11.0" ry="14.0"/></g></g></g>
+    <g data-name="lemon" fill="#FFD43B"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><circle cx="205" cy="354" r="8.0"/></g></g>
+    <g data-name="coral" fill="#FF8787"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><g transform="translate(395.0 316.0) rotate(0.0)"><ellipse cx="0" cy="-19.0" rx="11.0" ry="14.0"/></g><g transform="translate(395.0 316.0) rotate(72.0)"><ellipse cx="0" cy="-19.0" rx="11.0" ry="14.0"/></g><g transform="translate(395.0 316.0) rotate(144.0)"><ellipse cx="0" cy="-19.0" rx="11.0" ry="14.0"/></g><g transform="translate(395.0 316.0) rotate(216.0)"><ellipse cx="0" cy="-19.0" rx="11.0" ry="14.0"/></g><g transform="translate(395.0 316.0) rotate(288.0)"><ellipse cx="0" cy="-19.0" rx="11.0" ry="14.0"/></g></g></g>
+    <g data-name="lemon" fill="#FFD43B"><g transform="translate(300 728) scale(1.3) translate(-300 -728)"><circle cx="395" cy="316" r="8.0"/></g></g>
+  </g>
+</svg>

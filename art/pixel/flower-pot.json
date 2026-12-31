@@ -1,0 +1,32 @@
+{
+  "legend": {
+    ".": ["cream", "#FFF4E6"],
+    "r": ["poppy", "#FA5252"],
+    "R": ["crimson", "#C92A2A"],
+    "l": ["coral", "#FF8787"],
+    "g": ["leaf", "#69DB7C"],
+    "G": ["leaf shade", "#2F9E44"],
+    "o": ["apricot", "#FFA94D"],
+    "O": ["rust", "#D9480F"],
+    "t": ["terracotta", "#F08C5A"],
+    "T": ["clay", "#C2552B"]
+  },
+  "rows": [
+    "................",
+    ".....r.rR.R.....",
+    ".....lrrRRR.....",
+    ".....lrrRRR.....",
+    ".....rrrRRR.....",
+    "......rrRR......",
+    ".......gG.......",
+    "..gg...gG...GG..",
+    "..ggg..gG..GGG..",
+    "...ggggggGGGG...",
+    "..ooooooooooOO..",
+    "..ooooooooooOO..",
+    "...ttttttttTT...",
+    "...ttttttttTT...",
+    "....ttttttTT....",
+    "....ttttttTT...."
+  ]
+}

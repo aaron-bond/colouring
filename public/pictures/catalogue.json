@@ -154,6 +154,66 @@
       "svg": "pictures/crystal-cluster.v1.svg",
       "numbers": "pictures/crystal-cluster.numbers.json",
       "docLongSide": 2048
+    },
+    {
+      "id": "sunflower",
+      "version": 1,
+      "title": "Sunflower",
+      "latinName": "Helianthus annuus",
+      "plate": 13,
+      "category": "plants",
+      "difficulty": 2,
+      "svg": "pictures/sunflower.v1.svg",
+      "numbers": "pictures/sunflower.numbers.json",
+      "docLongSide": 2048
+    },
+    {
+      "id": "water-lily",
+      "version": 1,
+      "title": "Water lily",
+      "latinName": "Nymphaea rosea",
+      "plate": 14,
+      "category": "plants",
+      "difficulty": 2,
+      "svg": "pictures/water-lily.v1.svg",
+      "numbers": "pictures/water-lily.numbers.json",
+      "docLongSide": 2048
+    },
+    {
+      "id": "flower-jar",
+      "version": 1,
+      "title": "Flower jar",
+      "latinName": "Florilegium vitreum",
+      "plate": 15,
+      "category": "plants",
+      "difficulty": 2,
+      "svg": "pictures/flower-jar.v1.svg",
+      "numbers": "pictures/flower-jar.numbers.json",
+      "docLongSide": 2048
+    },
+    {
+      "id": "cactus-flower",
+      "version": 1,
+      "title": "Cactus in bloom",
+      "latinName": "Cactus florens",
+      "plate": 16,
+      "category": "plants",
+      "difficulty": 1,
+      "svg": "pictures/cactus-flower.v1.svg",
+      "numbers": "pictures/cactus-flower.numbers.json",
+      "docLongSide": 2048
+    },
+    {
+      "id": "flower-pot",
+      "version": 1,
+      "title": "Flower pot",
+      "latinName": "Tulipa pixellata",
+      "plate": 17,
+      "category": "pixel",
+      "difficulty": 1,
+      "svg": "pictures/flower-pot.v1.svg",
+      "numbers": "pictures/flower-pot.numbers.json",
+      "docLongSide": 2048
     }
   ]
 }

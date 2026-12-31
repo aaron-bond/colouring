@@ -104,6 +104,8 @@ test('the library lists the pictures and opens one', async ({ page }) => {
 });
 
 test('every picture in the catalogue opens at its document size', async ({ page }) => {
+  // One plate after another, through the library: longer than most tests.
+  test.setTimeout(90_000);
   const expected: Record<string, [number, number]> = {
     'lotus-mandala': [3072, 3072],
     tulips: [1536, 2048],
@@ -118,6 +120,11 @@ test('every picture in the catalogue opens at its document size', async ({ page 
     mermaid: [1536, 2048],
     'toadstool-house': [1536, 2048],
     'crystal-cluster': [1536, 2048],
+    sunflower: [1536, 2048],
+    'water-lily': [2048, 2048],
+    'flower-jar': [1536, 2048],
+    'cactus-flower': [1536, 2048],
+    'flower-pot': [2048, 2048],
   };
   for (const [id, size] of Object.entries(expected)) {
     // Tap the plate in the library, as in the app: going straight from
